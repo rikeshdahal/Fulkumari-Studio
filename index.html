@@ -2798,7 +2798,7 @@ function exportHighRes() {
 
   const a = document.createElement('a');
   a.href = dataURL;
-  a.download = 'nepaltok-1080x1920.png';
+  a.download = (currentProjectName || 'Fulkumari').replace(/[^a-z0-9\-_\s]/gi, '').trim().replace(/\s+/g, '-') + '-1080x1920.png';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2817,7 +2817,7 @@ function exportPNG() {
 
   const a = document.createElement('a');
   a.href = dataURL;
-  a.download = 'nepaltok-preview.png';
+  a.download = (currentProjectName || 'Fulkumari').replace(/[^a-z0-9\-_\s]/gi, '').trim().replace(/\s+/g, '-') + '-preview.png';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
