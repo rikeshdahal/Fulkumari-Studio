@@ -1,0 +1,3814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NepalTok Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Mukta:wght@400;500;600;700&family=Hind:wght@400;500;600;700&family=Khand:wght@400;500;600;700&family=Palanquin+Dark:wght@400;500;600;700&family=Baloo+2:wght@400;500;600;700&family=Karma:wght@400;500;600;700&family=Sahitya:wght@400;700&family=Rozha+One&family=Tillana:wght@400;500;600;700&family=Yantramanav:wght@400;500;700&family=Yatra+One&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg-primary:    #0a0a0a;
+  --bg-secondary:  #121212;
+  --bg-tertiary:   #1a1a1a;
+  --bg-panel:      #161616;
+  --bg-card:       #1e1e1e;
+  --bg-hover:      #252525;
+  --bg-active:     #2a2a2a;
+  --border:        #2c2c2c;
+  --border-light:  #333;
+
+  --accent-pink:   #FE2C55;
+  --accent-cyan:   #25F4EE;
+  --accent-gold:   #f5a623;
+  --accent-pink-dim: rgba(254,44,85,0.15);
+  --accent-cyan-dim: rgba(37,244,238,0.12);
+
+  --text-primary:  #f0f0f0;
+  --text-secondary:#a0a0a0;
+  --text-muted:    #555;
+  --text-disabled: #444;
+
+  --sidebar-w:     220px;
+  --prop-w:        260px;
+  --header-h:      52px;
+  --radius:        8px;
+  --radius-sm:     5px;
+  --font-ui:       'Inter', sans-serif;
+  --transition:    0.15s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ─── HEADER ─── */
+#header {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+#header .logo {
+  font-family: 'Khand', sans-serif;
+  font-size: 20px; font-weight: 700;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  flex-shrink: 0;
+}
+#header .logo span { color: var(--text-secondary); font-size: 11px; font-weight: 400; font-family: var(--font-ui); margin-left: 6px; -webkit-text-fill-color: var(--text-secondary); }
+
+/* ─── EDITABLE PROJECT NAME ─── */
+#project-name-wrap {
+  display: flex; align-items: center; gap: 6px;
+  flex-shrink: 0; max-width: 260px;
+}
+#project-name-display {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: text; transition: all var(--transition);
+  max-width: 220px;
+}
+#project-name-display:hover {
+  border-color: var(--border);
+  background: var(--bg-card);
+}
+#project-name-text {
+  font-size: 13px; font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 170px;
+  line-height: 1.4;
+}
+#project-name-edit-icon {
+  color: var(--text-muted); flex-shrink: 0;
+  opacity: 0; transition: opacity var(--transition);
+}
+#project-name-display:hover #project-name-edit-icon { opacity: 1; }
+#project-name-edit-icon svg { width: 11px; height: 11px; }
+#project-name-unsaved {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-pink);
+  flex-shrink: 0; display: none;
+}
+#project-name-unsaved.visible { display: block; }
+
+#project-name-input-wrap {
+  display: none; align-items: center; gap: 5px;
+}
+#project-name-input-wrap.active { display: flex; }
+#project-name-input {
+  background: var(--bg-active);
+  border: 1px solid var(--accent-pink);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-ui); font-size: 13px; font-weight: 500;
+  padding: 4px 10px; outline: none;
+  width: 180px;
+  box-shadow: 0 0 0 2px rgba(254,44,85,0.15);
+}
+.pn-confirm-btn, .pn-cancel-btn {
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 5px; cursor: pointer;
+  transition: all var(--transition); flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.pn-confirm-btn { background: var(--accent-pink); border-color: var(--accent-pink); color: #fff; }
+.pn-confirm-btn:hover { filter: brightness(1.15); }
+.pn-cancel-btn { background: var(--bg-card); color: var(--text-muted); }
+.pn-cancel-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pn-confirm-btn svg, .pn-cancel-btn svg { width: 12px; height: 12px; }
+#header .divider { width: 1px; height: 28px; background: var(--border); margin: 0 4px; }
+#header .header-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer; font-family: var(--font-ui); font-size: 12px;
+  transition: all var(--transition);
+}
+#header .header-btn:hover { border-color: var(--border-light); color: var(--text-primary); background: var(--bg-hover); }
+#header .header-btn.export {
+  background: linear-gradient(135deg, var(--accent-pink), #d4224a);
+  border-color: var(--accent-pink);
+  color: #fff;
+  font-weight: 600;
+}
+#header .header-btn.export:hover { filter: brightness(1.1); }
+#header .spacer { flex: 1; }
+#history-info { font-size: 11px; color: var(--text-muted); }
+
+/* ─── MAIN LAYOUT ─── */
+#main {
+  position: fixed;
+  top: var(--header-h); left: 0; right: 0; bottom: 0;
+  display: flex; overflow: hidden;
+}
+
+/* ─── LEFT SIDEBAR (TOOLS) ─── */
+#left-sidebar {
+  width: 56px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center;
+  padding: 12px 0; gap: 4px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.tool-btn {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  position: relative;
+  border: 1px solid transparent;
+}
+.tool-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.tool-btn.active {
+  background: var(--accent-pink-dim);
+  color: var(--accent-pink);
+  border-color: rgba(254,44,85,0.3);
+}
+.tool-btn svg { width: 18px; height: 18px; }
+.tool-separator { width: 28px; height: 1px; background: var(--border); margin: 4px 0; }
+.tool-tooltip {
+  position: absolute; left: 52px; top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  font-size: 11px; white-space: nowrap;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.1s;
+  z-index: 200;
+}
+.tool-btn:hover .tool-tooltip { opacity: 1; }
+
+/* ─── CANVAS VIEWPORT ─── */
+#canvas-viewport {
+  flex: 1;
+  background: var(--bg-primary);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+#canvas-bg-pattern {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(254,44,85,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(37,244,238,0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+#canvas-wrapper {
+  position: relative;
+  box-shadow: 0 0 0 1px var(--border), 0 20px 80px rgba(0,0,0,0.8);
+  flex-shrink: 0;
+  transition: transform 0.1s;
+}
+#canvas-ruler-x {
+  position: absolute; top: -16px; left: 0; right: 0; height: 16px;
+  background: var(--bg-tertiary); display: flex; align-items: center;
+  overflow: hidden; border-radius: 2px 2px 0 0;
+}
+#canvas-ruler-y {
+  position: absolute; top: 0; left: -16px; bottom: 0; width: 16px;
+  background: var(--bg-tertiary); border-radius: 2px 0 0 2px;
+}
+#zoom-indicator {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-card); border: 1px solid var(--border);
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; color: var(--text-secondary);
+  pointer-events: none;
+}
+#canvas-bottom-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 36px; background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px;
+}
+.bottom-bar-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--text-muted);
+  cursor: pointer; padding: 3px 8px; border-radius: 4px;
+  transition: color var(--transition);
+}
+.bottom-bar-item:hover { color: var(--text-secondary); }
+.bottom-bar-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ─── RIGHT PANEL ─── */
+#right-panel {
+  width: var(--prop-w);
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.panel-header {
+  display: flex; align-items: center;
+  padding: 0 14px;
+  height: 38px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.panel-header h3 {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+.panel-header .panel-actions { margin-left: auto; display: flex; gap: 4px; }
+.icon-btn {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; cursor: pointer;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-secondary); }
+.icon-btn svg { width: 13px; height: 13px; }
+
+/* ─── LAYER PANEL ─── */
+#layers-section {
+  flex: 1;
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+#layer-list {
+  flex: 1; overflow-y: auto;
+  padding: 6px;
+}
+#layer-list::-webkit-scrollbar { width: 4px; }
+#layer-list::-webkit-scrollbar-track { background: transparent; }
+#layer-list::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+.layer-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition);
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+  position: relative;
+}
+.layer-item:hover { background: var(--bg-hover); }
+.layer-item.active {
+  background: var(--accent-pink-dim);
+  border-color: rgba(254,44,85,0.25);
+}
+.layer-item.locked { opacity: 0.55; }
+
+.layer-thumb {
+  width: 28px; height: 28px;
+  border-radius: 3px;
+  background: var(--bg-active);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; color: var(--text-muted);
+}
+.layer-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.layer-info { flex: 1; min-width: 0; }
+.layer-name-row {
+  display: flex; align-items: center; gap: 4px;
+  min-width: 0;
+}
+.layer-name {
+  font-size: 12px; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1; min-width: 0;
+  cursor: default;
+  border-radius: 3px;
+  padding: 1px 3px;
+  transition: background var(--transition);
+  line-height: 1.5;
+}
+.layer-name.rename-hint {
+  cursor: text;
+}
+.layer-name-edit-icon {
+  width: 16px; height: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  opacity: 0; transition: opacity var(--transition);
+  cursor: pointer; border-radius: 3px;
+}
+.layer-item:hover .layer-name-edit-icon,
+.layer-item.active .layer-name-edit-icon { opacity: 1; }
+.layer-name-edit-icon:hover { color: var(--accent-cyan); background: var(--bg-active); }
+.layer-name-edit-icon svg { width: 10px; height: 10px; }
+
+.layer-name-input {
+  flex: 1; min-width: 0;
+  background: var(--bg-primary);
+  border: 1px solid var(--accent-pink);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 12px; font-family: var(--font-ui);
+  padding: 2px 6px;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(254,44,85,0.18);
+  animation: nameInputIn 0.12s ease;
+  line-height: 1.5;
+  width: 100%;
+}
+@keyframes nameInputIn {
+  from { opacity: 0; transform: scaleX(0.92); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+.layer-name-input:focus { border-color: var(--accent-pink); }
+
+.layer-type {
+  font-size: 10px; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  padding-left: 3px;
+}
+.layer-controls { display: flex; gap: 2px; flex-shrink: 0; }
+.layer-ctrl-btn {
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 3px; cursor: pointer;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+.layer-ctrl-btn:hover { background: var(--bg-hover); color: var(--text-secondary); }
+.layer-ctrl-btn.active { color: var(--accent-cyan); }
+.layer-ctrl-btn.locked-active { color: var(--accent-gold); }
+.layer-ctrl-btn svg { width: 13px; height: 13px; }
+
+/* ─── PROPERTIES PANEL ─── */
+#properties-section {
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  max-height: 55%;
+  overflow-y: auto;
+}
+#properties-section::-webkit-scrollbar { width: 4px; }
+#properties-section::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+#props-content { padding: 10px; }
+
+.prop-group {
+  margin-bottom: 14px;
+}
+.prop-group-title {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.prop-group-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+.prop-row {
+  display: flex; align-items: center;
+  gap: 8px; margin-bottom: 7px;
+}
+.prop-label {
+  font-size: 11px; color: var(--text-secondary);
+  width: 68px; flex-shrink: 0;
+}
+.prop-control { flex: 1; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%; height: 3px;
+  background: var(--border-light);
+  border-radius: 2px; outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent-pink);
+  cursor: pointer;
+  border: 2px solid var(--bg-panel);
+  box-shadow: 0 0 0 1px var(--accent-pink);
+  transition: transform 0.1s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+input[type="color"] {
+  width: 32px; height: 26px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg-card); cursor: pointer;
+  padding: 2px;
+}
+
+select, input[type="text"], input[type="number"] {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 5px 8px;
+  font-family: var(--font-ui); font-size: 12px;
+  outline: none; width: 100%;
+  transition: border-color var(--transition);
+  -webkit-appearance: none;
+}
+select:focus, input[type="text"]:focus, input[type="number"]:focus {
+  border-color: var(--accent-pink);
+}
+select { cursor: pointer; }
+
+.range-val {
+  font-size: 10px; color: var(--accent-cyan);
+  width: 28px; text-align: right; flex-shrink: 0;
+}
+
+/* ─── COLOR SWATCH ─── */
+.color-row { display: flex; align-items: center; gap: 6px; }
+.color-swatch {
+  width: 24px; height: 24px;
+  border-radius: 4px; cursor: pointer;
+  border: 2px solid var(--border);
+  transition: border-color var(--transition);
+  flex-shrink: 0;
+}
+.color-swatch:hover { border-color: var(--border-light); }
+
+/* ─── ADD SHAPE BUTTONS ─── */
+.shape-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+}
+.shape-btn {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px;
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 10px;
+  transition: all var(--transition);
+}
+.shape-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+.shape-btn svg { width: 16px; height: 16px; }
+
+/* ─── TOGGLE SWITCH ─── */
+.toggle-switch {
+  position: relative; width: 34px; height: 18px; flex-shrink: 0;
+}
+.toggle-switch input { display: none; }
+.toggle-track {
+  position: absolute; inset: 0;
+  background: var(--border-light); border-radius: 9px;
+  cursor: pointer; transition: background 0.2s;
+}
+.toggle-track::after {
+  content: ''; position: absolute;
+  top: 3px; left: 3px;
+  width: 12px; height: 12px;
+  border-radius: 50%; background: var(--text-muted);
+  transition: transform 0.2s, background 0.2s;
+}
+.toggle-switch input:checked + .toggle-track { background: var(--accent-pink); }
+.toggle-switch input:checked + .toggle-track::after { transform: translateX(16px); background: #fff; }
+
+/* ─── CROP MODAL ─── */
+#crop-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  backdrop-filter: blur(8px);
+  z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s ease;
+  flex-direction: column; gap: 16px;
+}
+#crop-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+#crop-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  display: flex; flex-direction: column;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.8);
+  overflow: hidden;
+  width: 760px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 100px);
+  transform: scale(0.95);
+  transition: transform 0.22s ease;
+}
+#crop-modal-overlay.open #crop-modal { transform: scale(1); }
+
+#crop-modal-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+#crop-modal-header h3 {
+  font-family: 'Khand', sans-serif;
+  font-size: 17px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+#crop-modal-header .cm-sub { font-size: 11px; color: var(--text-muted); }
+
+#crop-modal-body {
+  display: flex; flex: 1; overflow: hidden; min-height: 0;
+}
+
+/* Left: canvas area */
+#crop-canvas-area {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  background: #0a0a0a;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+#crop-canvas-wrap {
+  position: relative;
+  display: inline-block;
+  cursor: crosshair;
+  flex-shrink: 0;
+}
+#crop-preview-img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+/* Dark overlay outside crop area */
+#crop-overlay-top, #crop-overlay-bottom,
+#crop-overlay-left, #crop-overlay-right {
+  position: absolute;
+  background: rgba(0,0,0,0.55);
+  pointer-events: none;
+}
+/* The crop box */
+#crop-box {
+  position: absolute;
+  border: 2px solid var(--accent-cyan);
+  box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+  cursor: move;
+  box-sizing: border-box;
+}
+#crop-box::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(37,244,238,0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37,244,238,0.25) 1px, transparent 1px);
+  background-size: 33.33% 33.33%;
+  pointer-events: none;
+}
+/* Crop handles */
+.crop-handle {
+  position: absolute;
+  width: 12px; height: 12px;
+  background: var(--accent-cyan);
+  border: 2px solid #fff;
+  border-radius: 2px;
+  z-index: 10;
+}
+.crop-handle.nw { top: -6px; left: -6px; cursor: nw-resize; }
+.crop-handle.ne { top: -6px; right: -6px; cursor: ne-resize; }
+.crop-handle.sw { bottom: -6px; left: -6px; cursor: sw-resize; }
+.crop-handle.se { bottom: -6px; right: -6px; cursor: se-resize; }
+.crop-handle.n  { top: -6px; left: 50%; transform: translateX(-50%); cursor: n-resize; }
+.crop-handle.s  { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: s-resize; }
+.crop-handle.w  { left: -6px; top: 50%; transform: translateY(-50%); cursor: w-resize; }
+.crop-handle.e  { right: -6px; top: 50%; transform: translateY(-50%); cursor: e-resize; }
+/* Edge lines */
+.crop-edge {
+  position: absolute;
+  background: rgba(37,244,238,0.6);
+}
+.crop-edge.n { top: -1px; left: 8px; right: 8px; height: 2px; cursor: n-resize; }
+.crop-edge.s { bottom: -1px; left: 8px; right: 8px; height: 2px; cursor: s-resize; }
+.crop-edge.w { left: -1px; top: 8px; bottom: 8px; width: 2px; cursor: w-resize; }
+.crop-edge.e { right: -1px; top: 8px; bottom: 8px; width: 2px; cursor: e-resize; }
+
+/* Right: controls panel */
+#crop-controls {
+  width: 200px; flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  padding: 14px;
+  gap: 12px;
+}
+#crop-controls::-webkit-scrollbar { width: 4px; }
+#crop-controls::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+.crop-section-title {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); margin-bottom: 6px;
+  display: flex; align-items: center; gap: 5px;
+}
+.crop-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.crop-ratio-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.crop-ratio-btn {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px;
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  cursor: pointer; color: var(--text-secondary);
+  font-size: 10px; text-align: center;
+  transition: all var(--transition); line-height: 1.2;
+}
+.crop-ratio-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+.crop-ratio-btn.active { border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+.crop-ratio-visual {
+  border: 1.5px solid currentColor; border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.crop-num-row {
+  display: flex; gap: 6px; align-items: center;
+}
+.crop-num-row label { font-size: 11px; color: var(--text-secondary); width: 12px; flex-shrink: 0; }
+.crop-num-input {
+  flex: 1;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary);
+  font-family: var(--font-ui); font-size: 12px;
+  padding: 5px 6px; outline: none; text-align: center;
+}
+.crop-num-input:focus { border-color: var(--accent-pink); }
+.crop-link-btn {
+  width: 22px; height: 22px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; cursor: pointer;
+  color: var(--text-muted); border: 1px solid var(--border);
+  background: var(--bg-card); transition: all var(--transition);
+}
+.crop-link-btn.linked { color: var(--accent-cyan); border-color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+.crop-link-btn svg { width: 11px; height: 11px; }
+
+.crop-info-row {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--text-muted);
+}
+.crop-info-val { color: var(--accent-cyan); font-variant-numeric: tabular-nums; }
+
+/* Footer buttons */
+#crop-modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  flex-shrink: 0;
+}
+.crop-footer-spacer { flex: 1; }
+.crop-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: var(--radius-sm);
+  cursor: pointer; font-family: var(--font-ui); font-size: 12px;
+  font-weight: 500; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-secondary);
+  transition: all var(--transition);
+}
+.crop-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.crop-btn.primary {
+  background: linear-gradient(135deg, var(--accent-pink), #c4213f);
+  border-color: var(--accent-pink); color: #fff; font-weight: 600;
+}
+.crop-btn.primary:hover { filter: brightness(1.1); }
+.crop-btn.reset-btn:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+.crop-btn svg { width: 14px; height: 14px; }
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.upload-zone:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--accent-cyan-dim); }
+
+/* ─── CONTEXT MENU ─── */
+#context-menu {
+  position: fixed;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 5px;
+  z-index: 999;
+  min-width: 160px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  display: none;
+}
+.ctx-item {
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 12px; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 8px;
+  transition: all var(--transition);
+}
+.ctx-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ctx-item svg { width: 13px; height: 13px; }
+.ctx-item.danger { color: #e05; }
+.ctx-item.danger:hover { background: rgba(238,0,85,0.15); color: #ff4466; }
+.ctx-separator { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ─── TOAST NOTIFICATIONS ─── */
+#toast-container {
+  position: fixed; bottom: 52px; right: 16px;
+  z-index: 999; display: flex; flex-direction: column; gap: 6px;
+}
+.toast {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius); padding: 10px 14px;
+  font-size: 12px; color: var(--text-secondary);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  animation: toastIn 0.2s ease;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.success { border-color: rgba(37,244,238,0.3); }
+.toast.error { border-color: rgba(254,44,85,0.3); }
+.toast-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.toast.success .toast-dot { background: var(--accent-cyan); }
+.toast.error .toast-dot { background: var(--accent-pink); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ─── LOADING OVERLAY ─── */
+#loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg-primary);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999;
+  gap: 16px;
+  transition: opacity 0.4s ease;
+}
+#loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.loading-logo {
+  font-family: 'Khand', sans-serif;
+  font-size: 36px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.loading-bar-wrap { width: 180px; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+.loading-bar { height: 100%; background: linear-gradient(90deg, var(--accent-pink), var(--accent-cyan)); animation: loadBar 1.2s ease-in-out forwards; border-radius: 1px; }
+@keyframes loadBar { from { width: 0; } to { width: 100%; } }
+.loading-sub { font-size: 12px; color: var(--text-muted); }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #444; }
+
+/* ─── CANVAS PLACEHOLDER ─── */
+#main-canvas { display: block; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  :root { --prop-w: 220px; --sidebar-w: 180px; }
+  #left-sidebar { display: none; }
+}
+
+/* ─── PROJECTS MODAL ─── */
+#projects-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 800;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+#projects-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+#projects-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  width: 760px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 80px);
+  display: flex; flex-direction: column;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+  overflow: hidden;
+  transform: scale(0.96) translateY(8px);
+  transition: transform 0.22s ease;
+}
+#projects-modal-overlay.open #projects-modal {
+  transform: scale(1) translateY(0);
+}
+
+#projects-modal-header {
+  display: flex; align-items: center;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+#projects-modal-header h2 {
+  font-family: 'Khand', sans-serif;
+  font-size: 20px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+#projects-modal-header .pm-sub {
+  font-size: 11px; color: var(--text-muted); margin-top: 1px; -webkit-text-fill-color: var(--text-muted);
+}
+.pm-close-btn {
+  margin-left: auto; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; cursor: pointer;
+  color: var(--text-muted); transition: all var(--transition);
+  border: 1px solid transparent;
+}
+.pm-close-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border); }
+.pm-close-btn svg { width: 16px; height: 16px; }
+
+#projects-modal-body {
+  display: flex; flex-direction: column;
+  overflow: hidden; flex: 1;
+}
+
+#projects-tabs {
+  display: flex; gap: 2px;
+  padding: 10px 14px 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.pm-tab {
+  padding: 7px 16px; border-radius: 8px 8px 0 0;
+  cursor: pointer; font-size: 12px; font-weight: 500;
+  color: var(--text-muted); transition: all var(--transition);
+  border: 1px solid transparent; border-bottom: none;
+  position: relative; bottom: -1px;
+}
+.pm-tab:hover { color: var(--text-secondary); }
+.pm-tab.active {
+  background: var(--bg-card); color: var(--text-primary);
+  border-color: var(--border); border-bottom-color: var(--bg-card);
+}
+
+#pm-tab-content { flex: 1; overflow-y: auto; padding: 16px; }
+#pm-tab-content::-webkit-scrollbar { width: 4px; }
+#pm-tab-content::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+/* New project tab */
+#pm-new-tab {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.pm-new-option {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer;
+  transition: all var(--transition);
+}
+.pm-new-option:hover { border-color: var(--accent-pink); background: var(--accent-pink-dim); }
+.pm-new-option:hover .pm-new-icon { border-color: var(--accent-pink); background: var(--accent-pink-dim); color: var(--accent-pink); }
+.pm-new-icon {
+  width: 44px; height: 44px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg-active); color: var(--text-muted);
+  transition: all var(--transition);
+}
+.pm-new-icon svg { width: 20px; height: 20px; }
+.pm-new-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.pm-new-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* Saved projects tab */
+#pm-saved-tab { }
+.pm-empty {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-muted); font-size: 12px;
+}
+.pm-empty svg { width: 36px; height: 36px; margin: 0 auto 12px; display: block; color: var(--border-light); }
+.pm-empty strong { display: block; color: var(--text-secondary); font-size: 13px; margin-bottom: 4px; }
+
+#pm-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+.pm-project-card {
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--bg-card); overflow: hidden;
+  cursor: pointer; transition: all var(--transition);
+  position: relative;
+}
+.pm-project-card:hover { border-color: var(--accent-cyan); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.pm-card-thumb {
+  width: 100%; aspect-ratio: 9/16;
+  background: var(--bg-active);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative;
+}
+.pm-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pm-card-thumb-placeholder {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: var(--text-muted); font-size: 10px;
+}
+.pm-card-thumb-placeholder svg { width: 24px; height: 24px; }
+.pm-card-info { padding: 8px 10px; }
+.pm-card-name { font-size: 12px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-card-date { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.pm-card-actions {
+  position: absolute; top: 6px; right: 6px;
+  display: flex; gap: 3px; opacity: 0;
+  transition: opacity var(--transition);
+}
+.pm-project-card:hover .pm-card-actions { opacity: 1; }
+.pm-card-action-btn {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 5px; cursor: pointer;
+  background: rgba(10,10,10,0.85); backdrop-filter: blur(4px);
+  color: var(--text-secondary); transition: all var(--transition);
+  border: 1px solid var(--border-light);
+}
+.pm-card-action-btn:hover { background: var(--accent-pink); color: #fff; border-color: var(--accent-pink); }
+.pm-card-action-btn.open-btn:hover { background: var(--accent-cyan); border-color: var(--accent-cyan); color: #000; }
+.pm-card-action-btn svg { width: 12px; height: 12px; }
+
+/* Save button in header */
+#projects-modal-footer {
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.pm-storage-info { font-size: 10px; color: var(--text-muted); }
+.pm-storage-bar-wrap { width: 100px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+.pm-storage-bar { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink)); border-radius: 2px; transition: width 0.3s; }
+
+/* Save name input in modal */
+#pm-save-row {
+  display: flex; gap: 8px; margin-bottom: 14px;
+}
+#pm-save-name {
+  flex: 1;
+  background: var(--bg-active); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary);
+  font-family: var(--font-ui); font-size: 13px;
+  padding: 8px 12px; outline: none;
+}
+#pm-save-name:focus { border-color: var(--accent-pink); }
+.pm-save-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-pink), #c4213f);
+  color: #fff; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: none; font-family: var(--font-ui);
+  transition: filter var(--transition); white-space: nowrap;
+}
+.pm-save-btn:hover { filter: brightness(1.12); }
+.pm-save-btn svg { width: 14px; height: 14px; }
+
+.no-select-highlight { caret-color: transparent; }
+
+/* ─── FONT PICKER ─── */
+#font-picker-wrap { position: relative; }
+#font-picker-btn {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card); cursor: pointer;
+  width: 100%; color: var(--text-primary);
+  transition: border-color var(--transition);
+  min-height: 34px;
+}
+#font-picker-btn:hover { border-color: var(--border-light); }
+#font-picker-btn.open { border-color: var(--accent-pink); }
+#font-picker-btn-label { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#font-picker-arrow { width: 14px; height: 14px; flex-shrink: 0; color: var(--text-muted); transition: transform 0.2s; }
+#font-picker-btn.open #font-picker-arrow { transform: rotate(180deg); }
+
+#font-picker-dropdown {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  z-index: 500;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  display: none;
+  flex-direction: column;
+  max-height: 340px;
+  overflow: hidden;
+}
+#font-picker-dropdown.open { display: flex; }
+
+#font-picker-search-wrap {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+#font-picker-search {
+  width: 100%;
+  background: var(--bg-active);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 5px 10px;
+  outline: none;
+}
+#font-picker-search:focus { border-color: var(--accent-pink); }
+
+#font-picker-list {
+  overflow-y: auto;
+  flex: 1;
+}
+#font-picker-list::-webkit-scrollbar { width: 4px; }
+#font-picker-list::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+.font-picker-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px;
+  height: 46px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background var(--transition);
+  gap: 8px;
+}
+.font-picker-item:hover { background: var(--bg-hover); }
+.font-picker-item.selected { background: var(--accent-pink-dim); }
+.font-picker-item-preview {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-primary);
+  flex: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.font-picker-item-meta {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0;
+}
+.font-picker-item-name {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  max-width: 72px;
+  text-align: right;
+  line-height: 1.2;
+  font-family: var(--font-ui);
+}
+.font-picker-item.selected .font-picker-item-name { color: var(--accent-pink); }
+.font-picker-checkmark {
+  width: 13px; height: 13px; flex-shrink: 0; color: var(--accent-pink); display: none;
+}
+.font-picker-item.selected .font-picker-checkmark { display: block; }
+.font-picker-category {
+  padding: 6px 12px 3px;
+  font-size: 9px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+  position: sticky; top: 0; z-index: 1;
+  font-family: var(--font-ui);
+}
+
+/* Live preview bar */
+#font-preview-bar {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-active);
+}
+#font-preview-text {
+  font-size: 22px;
+  color: var(--text-primary);
+  line-height: 1.35;
+  transition: font-family 0.08s;
+  word-break: break-word;
+}
+#font-preview-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-family: var(--font-ui);
+  display: flex; align-items: center; gap: 6px;
+}
+#font-preview-meta .fpcat {
+  padding: 1px 6px; border-radius: 10px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  font-size: 9px; letter-spacing: 0.05em;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loading-logo">NepalTok Studio</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <div class="loading-sub">Loading Fabric.js engine...</div>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">NepalTok <span style="-webkit-text-fill-color:var(--text-muted);font-size:11px">Studio</span></div>
+  <div class="divider"></div>
+  <!-- Editable Project Name -->
+  <div id="project-name-wrap">
+    <div id="project-name-display" onclick="startProjectNameEdit()" title="Click to rename project">
+      <div id="project-name-text">Untitled</div>
+      <div id="project-name-edit-icon">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l2 2-6 6H2V8l6-6z"/></svg>
+      </div>
+    </div>
+    <div id="project-name-unsaved" title="Unsaved changes"></div>
+    <div id="project-name-input-wrap">
+      <input id="project-name-input" type="text" maxlength="48" spellcheck="false"
+        onkeydown="handleProjectNameKey(event)"
+        oninput="onProjectNameInput()">
+      <div class="pn-confirm-btn" onclick="commitProjectName()" title="Confirm (Enter)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="pn-cancel-btn" onclick="cancelProjectNameEdit()" title="Cancel (Esc)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l6 6M9 3L3 9"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <button class="header-btn" id="btn-undo" title="Undo">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6.5h8a4 4 0 0 1 0 8H6"/><path d="M2 6.5L5 3M2 6.5L5 10"/></svg>
+    Undo
+  </button>
+  <button class="header-btn" id="btn-redo" title="Redo">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 6.5H6a4 4 0 0 0 0 8h4"/><path d="M14 6.5L11 3M14 6.5L11 10"/></svg>
+    Redo
+  </button>
+  <div class="divider"></div>
+  <button class="header-btn" id="btn-projects" onclick="openProjectsModal('saved')" title="Open/Save Projects">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="12" height="10" rx="1.5"/><path d="M5 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M8 8v4M6 10h4"/></svg>
+    Projects
+  </button>
+  <button class="header-btn" id="btn-save-quick" onclick="quickSave()" title="Save (Ctrl+S)" style="border-color:rgba(37,244,238,0.2)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8l3 3v9H3V2z"/><rect x="5" y="9" width="6" height="5" rx="0.5"/><rect x="5" y="2" width="5" height="4" rx="0.5"/></svg>
+    Save
+  </button>
+  <button class="header-btn" id="btn-clear" onclick="openProjectsModal('new')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5v6"/></svg>
+    New
+  </button>
+  <div class="spacer"></div>
+  <span id="history-info">0 objects</span>
+  <div class="divider"></div>
+  <button class="header-btn" id="btn-export-png" style="border-color:rgba(37,244,238,0.3);color:var(--accent-cyan)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10v3H3v-3M8 2v7M5 6l3 3 3-3"/></svg>
+    Export PNG
+  </button>
+  <button class="header-btn export" id="btn-export">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#fff"><path d="M13 10v3H3v-3M8 2v7M5 6l3 3 3-3"/></svg>
+    Export High-Res
+  </button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- LEFT SIDEBAR -->
+  <div id="left-sidebar">
+    <div class="tool-btn active" id="tool-select" onclick="setTool('select')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2l10 6-4.5 1.2L10 14 8.5 13.5 7 10.2 3 2z"/></svg>
+      <div class="tool-tooltip">Select (V)</div>
+    </div>
+    <div class="tool-separator"></div>
+    <div class="tool-btn" id="tool-text" onclick="addText()">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v2H9v8H7V5H2V3z"/></svg>
+      <div class="tool-tooltip">Text (T)</div>
+    </div>
+    <div class="tool-btn" id="tool-image" onclick="document.getElementById('img-upload').click()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5.5" cy="5.5" r="1.5" fill="currentColor"/><path d="M14 10L10 6 5 12"/></svg>
+      <div class="tool-tooltip">Image (I)</div>
+    </div>
+    <div class="tool-separator"></div>
+    <div class="tool-btn" onclick="addShape('rect')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="12" height="8" rx="1"/></svg>
+      <div class="tool-tooltip">Rectangle</div>
+    </div>
+    <div class="tool-btn" onclick="addShape('circle')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/></svg>
+      <div class="tool-tooltip">Circle</div>
+    </div>
+    <div class="tool-btn" onclick="addShape('triangle')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L14 14H2L8 2z"/></svg>
+      <div class="tool-tooltip">Triangle</div>
+    </div>
+    <div class="tool-btn" onclick="addShape('line')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="14" x2="14" y2="2"/></svg>
+      <div class="tool-tooltip">Line</div>
+    </div>
+    <div class="tool-separator"></div>
+    <div class="tool-btn" id="tool-bg" onclick="document.getElementById('bg-upload').click()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 10l4-4 3 3 3-4 4 5"/></svg>
+      <div class="tool-tooltip">Set Background</div>
+    </div>
+    <div class="tool-btn" onclick="addGradientBg()">
+      <svg viewBox="0 0 16 16"><defs><linearGradient id="gIcon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE2C55"/><stop offset="100%" stop-color="#25F4EE"/></linearGradient></defs><rect x="1" y="1" width="14" height="14" rx="2" fill="url(#gIcon)"/></svg>
+      <div class="tool-tooltip">Gradient BG</div>
+    </div>
+  </div>
+
+  <!-- CANVAS VIEWPORT -->
+  <div id="canvas-viewport">
+    <div id="canvas-bg-pattern"></div>
+    <div id="canvas-wrapper">
+      <canvas id="main-canvas"></canvas>
+    </div>
+    <div id="zoom-indicator">100%</div>
+    <div id="canvas-bottom-bar">
+      <div class="bottom-bar-item">
+        <div class="bottom-bar-dot" style="background:var(--accent-pink)"></div>
+        <span id="bar-size">1080 × 1920</span>
+      </div>
+      <div class="bottom-bar-item" id="bar-zoom-out" onclick="changeZoom(-0.1)">−</div>
+      <div class="bottom-bar-item" id="bar-zoom-label" onclick="resetZoom()" style="min-width:40px;justify-content:center">Fit</div>
+      <div class="bottom-bar-item" id="bar-zoom-in" onclick="changeZoom(0.1)">+</div>
+      <div class="bottom-bar-item" style="margin-left:auto">
+        <div class="bottom-bar-dot" style="background:var(--accent-cyan)"></div>
+        <span id="bar-object-count">0 layers</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="right-panel">
+    <!-- LAYERS -->
+    <div id="layers-section">
+      <div class="panel-header">
+        <h3>Layers</h3>
+        <div class="panel-actions">
+          <div class="icon-btn" onclick="moveLayerUp()" title="Bring Forward">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 5l3-3 3 3"/></svg>
+          </div>
+          <div class="icon-btn" onclick="moveLayerDown()" title="Send Backward">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 10V2M3 7l3 3 3-3"/></svg>
+          </div>
+          <div class="icon-btn" onclick="duplicateActiveLayer()" title="Duplicate">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="7" height="7" rx="1"/><path d="M1 8V1h7"/></svg>
+          </div>
+          <div class="icon-btn" onclick="deleteActiveLayer()" title="Delete" style="color:rgba(254,44,85,0.7)">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h8M4 3V2h4v1M5 5v4M7 5v4M3 3l.5 7h5L9 3"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="layer-list"></div>
+    </div>
+
+    <!-- PROPERTIES -->
+    <div id="properties-section">
+      <div class="panel-header">
+        <h3>Properties</h3>
+      </div>
+      <div id="props-content">
+        <div id="no-selection" style="color:var(--text-muted);font-size:11px;padding:8px 0;text-align:center">
+          Select an object to edit properties
+        </div>
+        <div id="text-props" style="display:none">
+          <div class="prop-group">
+            <div class="prop-group-title">Typography</div>
+            <div class="prop-row">
+              <div class="prop-label">Font</div>
+              <div class="prop-control">
+                <div id="font-picker-wrap">
+                  <div id="font-picker-btn" onclick="toggleFontPicker()">
+                    <span id="font-picker-btn-label" style="font-family:'Noto Sans Devanagari'">Noto Sans Devanagari</span>
+                    <svg id="font-picker-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+                  </div>
+                  <div id="font-picker-dropdown">
+                    <div id="font-preview-bar">
+                      <div id="font-preview-text">नमस्ते Hello</div>
+                      <div id="font-preview-meta"><span id="fp-name-label">Noto Sans Devanagari</span><span class="fpcat" id="fp-cat-label">Devanagari</span></div>
+                    </div>
+                    <div id="font-picker-search-wrap">
+                      <input id="font-picker-search" type="text" placeholder="Search fonts…" oninput="filterFonts(this.value)" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div id="font-picker-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Size</div>
+              <div class="prop-control">
+                <input type="number" id="prop-font-size" value="72" min="8" max="400" oninput="applyTextProp()">
+              </div>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Line Height</div>
+              <input type="range" id="prop-line-height" min="0.8" max="3" step="0.05" value="1.2" oninput="applyTextProp(); updateRangeVal(this,'prop-lh-val')">
+              <span class="range-val" id="prop-lh-val">1.2</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Color</div>
+              <div class="color-row">
+                <input type="color" id="prop-text-color" value="#ffffff" oninput="applyTextProp()">
+                <input type="text" id="prop-text-color-hex" value="#ffffff" maxlength="7" style="width:80px" oninput="syncColorFromHex('prop-text-color','prop-text-color-hex'); applyTextProp()">
+              </div>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Align</div>
+              <div class="prop-control" style="display:flex;gap:4px">
+                <button class="shape-btn" style="flex:1;padding:5px" onclick="setTextAlign('left')">
+                  <svg viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="2" width="10" height="1.5"/><rect x="1" y="5" width="7" height="1.5"/><rect x="1" y="8" width="10" height="1.5"/></svg>
+                </button>
+                <button class="shape-btn" style="flex:1;padding:5px" onclick="setTextAlign('center')">
+                  <svg viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="2" width="10" height="1.5"/><rect x="2.5" y="5" width="7" height="1.5"/><rect x="1" y="8" width="10" height="1.5"/></svg>
+                </button>
+                <button class="shape-btn" style="flex:1;padding:5px" onclick="setTextAlign('right')">
+                  <svg viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="2" width="10" height="1.5"/><rect x="4" y="5" width="7" height="1.5"/><rect x="1" y="8" width="10" height="1.5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="prop-group">
+            <div class="prop-group-title">Stroke / Outline</div>
+            <div class="prop-row">
+              <div class="prop-label">Color</div>
+              <div class="color-row">
+                <input type="color" id="prop-stroke-color" value="#000000" oninput="applyTextProp()">
+              </div>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Width</div>
+              <input type="range" id="prop-stroke-width" min="0" max="20" step="0.5" value="0" oninput="applyTextProp(); updateRangeVal(this,'prop-sw-val')">
+              <span class="range-val" id="prop-sw-val">0</span>
+            </div>
+          </div>
+          <div class="prop-group">
+            <div class="prop-group-title">Drop Shadow</div>
+            <div class="prop-row">
+              <div class="prop-label">Enable</div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="prop-shadow-on" onchange="applyTextProp()">
+                <div class="toggle-track"></div>
+              </label>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Color</div>
+              <input type="color" id="prop-shadow-color" value="#000000" oninput="applyTextProp()">
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Blur</div>
+              <input type="range" id="prop-shadow-blur" min="0" max="60" value="10" oninput="applyTextProp(); updateRangeVal(this,'prop-shb-val')">
+              <span class="range-val" id="prop-shb-val">10</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Offset X</div>
+              <input type="range" id="prop-shadow-ox" min="-40" max="40" value="3" oninput="applyTextProp(); updateRangeVal(this,'prop-shox-val')">
+              <span class="range-val" id="prop-shox-val">3</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Offset Y</div>
+              <input type="range" id="prop-shadow-oy" min="-40" max="40" value="3" oninput="applyTextProp(); updateRangeVal(this,'prop-shoy-val')">
+              <span class="range-val" id="prop-shoy-val">3</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="image-props" style="display:none">
+          <div class="prop-group">
+            <div class="prop-group-title">Crop</div>
+            <div class="prop-row">
+              <button onclick="openCropModal()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;font-family:var(--font-ui);font-size:12px;font-weight:500;transition:all var(--transition)" onmouseover="this.style.borderColor='var(--accent-cyan)';this.style.color='var(--accent-cyan)';this.style.background='var(--accent-cyan-dim)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)';this.style.background='var(--bg-card)'">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px"><path d="M4 1v9h9M1 4h9v9"/><rect x="4" y="4" width="5" height="5" stroke-dasharray="2 1.5"/></svg>
+                Crop Image
+              </button>
+            </div>
+            <div id="crop-applied-badge" style="display:none;font-size:10px;color:var(--accent-cyan);text-align:center;padding:3px 0;background:var(--accent-cyan-dim);border-radius:4px;border:1px solid rgba(37,244,238,0.2)">
+              ✂ Crop applied · click to edit
+            </div>
+          </div>
+          <div class="prop-group">
+            <div class="prop-group-title">Filters</div>
+            <div class="prop-row">
+              <div class="prop-label">Brightness</div>
+              <input type="range" id="prop-brightness" min="-1" max="1" step="0.01" value="0" oninput="applyImageFilter(); updateRangeVal(this,'prop-br-val')">
+              <span class="range-val" id="prop-br-val">0</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Contrast</div>
+              <input type="range" id="prop-contrast" min="-1" max="1" step="0.01" value="0" oninput="applyImageFilter(); updateRangeVal(this,'prop-ct-val')">
+              <span class="range-val" id="prop-ct-val">0</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Saturation</div>
+              <input type="range" id="prop-saturation" min="-1" max="1" step="0.01" value="0" oninput="applyImageFilter(); updateRangeVal(this,'prop-sat-val')">
+              <span class="range-val" id="prop-sat-val">0</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Blur</div>
+              <input type="range" id="prop-img-blur" min="0" max="20" step="0.5" value="0" oninput="applyImageFilter(); updateRangeVal(this,'prop-ibl-val')">
+              <span class="range-val" id="prop-ibl-val">0</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Grayscale</div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="prop-grayscale" onchange="applyImageFilter()">
+                <div class="toggle-track"></div>
+              </label>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Invert</div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="prop-invert" onchange="applyImageFilter()">
+                <div class="toggle-track"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="shape-props" style="display:none">
+          <div class="prop-group">
+            <div class="prop-group-title">Fill</div>
+            <div class="prop-row">
+              <div class="prop-label">Color</div>
+              <div class="color-row">
+                <input type="color" id="prop-fill" value="#FE2C55" oninput="applyShapeProp()">
+                <input type="text" id="prop-fill-hex" value="#FE2C55" maxlength="7" style="width:80px" oninput="syncColorFromHex('prop-fill','prop-fill-hex'); applyShapeProp()">
+              </div>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Opacity</div>
+              <input type="range" id="prop-fill-opacity" min="0" max="1" step="0.01" value="1" oninput="applyShapeProp(); updateRangeVal(this,'prop-fo-val')">
+              <span class="range-val" id="prop-fo-val">1</span>
+            </div>
+          </div>
+          <div class="prop-group">
+            <div class="prop-group-title">Border</div>
+            <div class="prop-row">
+              <div class="prop-label">Color</div>
+              <input type="color" id="prop-shape-stroke" value="#ffffff" oninput="applyShapeProp()">
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Width</div>
+              <input type="range" id="prop-shape-sw" min="0" max="30" step="0.5" value="0" oninput="applyShapeProp(); updateRangeVal(this,'prop-ssw-val')">
+              <span class="range-val" id="prop-ssw-val">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Universal Transform -->
+        <div id="transform-props" style="display:none">
+          <div class="prop-group">
+            <div class="prop-group-title">Transform</div>
+            <div class="prop-row">
+              <div class="prop-label">Opacity</div>
+              <input type="range" id="prop-opacity" min="0" max="1" step="0.01" value="1" oninput="applyTransform(); updateRangeVal(this,'prop-op-val')">
+              <span class="range-val" id="prop-op-val">1</span>
+            </div>
+            <div class="prop-row">
+              <div class="prop-label">Rotation</div>
+              <input type="range" id="prop-angle" min="-180" max="180" step="1" value="0" oninput="applyTransform(); updateRangeVal(this,'prop-ang-val')">
+              <span class="range-val" id="prop-ang-val">0°</span>
+            </div>
+          </div>
+          <div class="prop-group">
+            <div class="prop-group-title">Add Elements</div>
+            <div class="shape-grid">
+              <div class="shape-btn" onclick="addText()">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v2H9v8H7V5H2V3z"/></svg>
+                Text
+              </div>
+              <div class="shape-btn" onclick="addShape('rect')">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="12" height="8" rx="1"/></svg>
+                Rect
+              </div>
+              <div class="shape-btn" onclick="addShape('circle')">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/></svg>
+                Circle
+              </div>
+              <div class="shape-btn" onclick="addShape('triangle')">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L14 14H2L8 2z"/></svg>
+                Triangle
+              </div>
+              <div class="shape-btn" onclick="addShape('star')">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l1.8 4.2L14 5.7l-3 3.1.7 4.5L8 11l-3.7 2.3.7-4.5-3-3.1 4.2-.5z"/></svg>
+                Star
+              </div>
+              <div class="shape-btn" onclick="document.getElementById('img-upload').click()">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5.5" cy="5.5" r="1.5" fill="currentColor" stroke="none"/><path d="M14 10L10 6 5 12"/></svg>
+                Image
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="context-menu">
+  <div class="ctx-item" onclick="ctxDuplicate()">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="4" width="9" height="9" rx="1"/><path d="M1 9V1h8"/></svg>
+    Duplicate
+  </div>
+  <div class="ctx-item" onclick="ctxBringToFront()">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 1v12M4 4l3-3 3 3"/></svg>
+    Bring to Front
+  </div>
+  <div class="ctx-item" onclick="ctxSendToBack()">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 13V1M4 10l3 3 3-3"/></svg>
+    Send to Back
+  </div>
+  <div class="ctx-separator"></div>
+  <div class="ctx-item" onclick="ctxGroup()">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg>
+    Group
+  </div>
+  <div class="ctx-item" onclick="ctxUngroup()">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="12" height="12" rx="1" stroke-dasharray="2 2"/></svg>
+    Ungroup
+  </div>
+  <div class="ctx-separator"></div>
+  <div class="ctx-item danger" onclick="ctxDelete()">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 3h10M5 3V2h4v1M5.5 5v6M8.5 5v6M3 3l.5 8h7L11 3"/></svg>
+    Delete
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- PROJECTS MODAL -->
+<div id="projects-modal-overlay">
+  <div id="projects-modal">
+    <div id="projects-modal-header">
+      <div>
+        <h2>NepalTok Studio</h2>
+        <div class="pm-sub">Project Manager</div>
+      </div>
+      <div class="pm-close-btn" onclick="closeProjectsModal()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </div>
+    </div>
+    <div id="projects-modal-body">
+      <div id="projects-tabs">
+        <div class="pm-tab active" id="pm-tab-new-btn" onclick="switchPmTab('new')">New Project</div>
+        <div class="pm-tab" id="pm-tab-saved-btn" onclick="switchPmTab('saved')">Saved Projects <span id="pm-project-count" style="font-size:10px;color:var(--text-muted);margin-left:4px"></span></div>
+      </div>
+      <div id="pm-tab-content">
+        <!-- NEW TAB -->
+        <div id="pm-new-tab">
+          <div class="pm-new-option" onclick="createBlankProject()">
+            <div class="pm-new-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M10 7v6M7 10h6"/></svg>
+            </div>
+            <div>
+              <div class="pm-new-label">Blank Canvas</div>
+              <div class="pm-new-desc">Start fresh — 1080×1920 TikTok format with default dark background</div>
+            </div>
+          </div>
+          <div class="pm-new-option" onclick="createGradientProject()">
+            <div class="pm-new-icon">
+              <svg viewBox="0 0 20 20"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE2C55"/><stop offset="100%" stop-color="#25F4EE"/></linearGradient></defs><rect x="3" y="3" width="14" height="14" rx="2" fill="url(#g1)"/></svg>
+            </div>
+            <div>
+              <div class="pm-new-label">Gradient Background</div>
+              <div class="pm-new-desc">Start with a vibrant gradient — perfect for text-first TikTok posts</div>
+            </div>
+          </div>
+          <div class="pm-new-option" onclick="document.getElementById('bg-upload').click(); closeProjectsModal();">
+            <div class="pm-new-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="2"/><circle cx="7" cy="7.5" r="1.5" fill="currentColor" stroke="none"/><path d="M17 13L13 9 8 15"/></svg>
+            </div>
+            <div>
+              <div class="pm-new-label">From Photo</div>
+              <div class="pm-new-desc">Upload a background image and build your design on top</div>
+            </div>
+          </div>
+        </div>
+        <!-- SAVED TAB -->
+        <div id="pm-saved-tab" style="display:none">
+          <div id="pm-save-row">
+            <input id="pm-save-name" type="text" placeholder="Project name…" maxlength="48" spellcheck="false"
+              oninput="syncProjectNameFromModal(this.value)">
+            <button class="pm-save-btn" onclick="saveCurrentProject()">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h8l2 2v8H2V2z"/><rect x="4.5" y="8" width="5" height="4" rx="0.5"/><rect x="4" y="2" width="5" height="3.5" rx="0.5"/></svg>
+              Save Current
+            </button>
+          </div>
+          <div id="pm-projects-grid"></div>
+        </div>
+      </div>
+    </div>
+    <div id="projects-modal-footer">
+      <div class="pm-storage-info">
+        LocalStorage: <span id="pm-storage-used">—</span>
+        <span class="pm-storage-bar-wrap"><span class="pm-storage-bar" id="pm-storage-bar-fill" style="width:0%"></span></span>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted)">Projects saved in browser · max ~4MB total</div>
+    </div>
+  </div>
+</div>
+
+<!-- CROP MODAL -->
+<div id="crop-modal-overlay">
+  <div id="crop-modal">
+    <div id="crop-modal-header">
+      <svg viewBox="0 0 16 16" fill="none" stroke="var(--accent-cyan)" stroke-width="1.5" style="width:18px;height:18px;flex-shrink:0"><path d="M4 1v10h10M1 4h10v10"/><rect x="4" y="4" width="6" height="6" stroke="var(--accent-pink)" stroke-dasharray="2 1.5"/></svg>
+      <div>
+        <h3>Crop Image</h3>
+        <div class="cm-sub">Drag handles or enter values · Non-destructive</div>
+      </div>
+      <div style="margin-left:auto">
+        <div class="pm-close-btn" onclick="closeCropModal()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="crop-modal-body">
+      <!-- Canvas area -->
+      <div id="crop-canvas-area">
+        <div id="crop-canvas-wrap">
+          <img id="crop-preview-img" src="" alt="crop preview" draggable="false">
+          <div id="crop-box">
+            <div class="crop-handle nw" data-dir="nw"></div>
+            <div class="crop-handle ne" data-dir="ne"></div>
+            <div class="crop-handle sw" data-dir="sw"></div>
+            <div class="crop-handle se" data-dir="se"></div>
+            <div class="crop-handle n"  data-dir="n"></div>
+            <div class="crop-handle s"  data-dir="s"></div>
+            <div class="crop-handle w"  data-dir="w"></div>
+            <div class="crop-handle e"  data-dir="e"></div>
+            <div class="crop-edge n" data-dir="n"></div>
+            <div class="crop-edge s" data-dir="s"></div>
+            <div class="crop-edge w" data-dir="w"></div>
+            <div class="crop-edge e" data-dir="e"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div id="crop-controls">
+        <div>
+          <div class="crop-section-title">Aspect Ratio</div>
+          <div class="crop-ratio-grid">
+            <div class="crop-ratio-btn active" data-ratio="free" onclick="setCropRatio('free',this)">
+              <div class="crop-ratio-visual" style="width:18px;height:14px;border-style:dashed"></div>
+              Free
+            </div>
+            <div class="crop-ratio-btn" data-ratio="1:1" onclick="setCropRatio('1:1',this)">
+              <div class="crop-ratio-visual" style="width:14px;height:14px"></div>
+              1 : 1
+            </div>
+            <div class="crop-ratio-btn" data-ratio="4:3" onclick="setCropRatio('4:3',this)">
+              <div class="crop-ratio-visual" style="width:16px;height:12px"></div>
+              4 : 3
+            </div>
+            <div class="crop-ratio-btn" data-ratio="16:9" onclick="setCropRatio('16:9',this)">
+              <div class="crop-ratio-visual" style="width:18px;height:10px"></div>
+              16 : 9
+            </div>
+            <div class="crop-ratio-btn" data-ratio="9:16" onclick="setCropRatio('9:16',this)">
+              <div class="crop-ratio-visual" style="width:10px;height:18px"></div>
+              9 : 16
+            </div>
+            <div class="crop-ratio-btn" data-ratio="3:4" onclick="setCropRatio('3:4',this)">
+              <div class="crop-ratio-visual" style="width:12px;height:16px"></div>
+              3 : 4
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="crop-section-title">Size (px)</div>
+          <div class="crop-num-row" style="margin-bottom:6px">
+            <label>W</label>
+            <input class="crop-num-input" id="crop-w-input" type="number" min="1" oninput="onCropNumInput('w')">
+            <div class="crop-link-btn linked" id="crop-link-btn" onclick="toggleCropLink()" title="Lock aspect ratio">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" id="crop-link-icon-linked"><path d="M4 5V4a2 2 0 0 1 4 0v1"/><rect x="2.5" y="5" width="7" height="5" rx="1"/></svg>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" id="crop-link-icon-free" style="display:none"><path d="M4 5V4a2 2 0 0 1 3.7-.9"/><rect x="2.5" y="5" width="7" height="5" rx="1"/></svg>
+            </div>
+          </div>
+          <div class="crop-num-row">
+            <label>H</label>
+            <input class="crop-num-input" id="crop-h-input" type="number" min="1" oninput="onCropNumInput('h')">
+          </div>
+        </div>
+
+        <div>
+          <div class="crop-section-title">Position (px)</div>
+          <div class="crop-num-row" style="margin-bottom:6px">
+            <label>X</label>
+            <input class="crop-num-input" id="crop-x-input" type="number" min="0" oninput="onCropNumInput('x')">
+          </div>
+          <div class="crop-num-row">
+            <label>Y</label>
+            <input class="crop-num-input" id="crop-y-input" type="number" min="0" oninput="onCropNumInput('y')">
+          </div>
+        </div>
+
+        <div>
+          <div class="crop-section-title">Info</div>
+          <div class="crop-info-row"><span>Original</span><span class="crop-info-val" id="crop-orig-size">—</span></div>
+          <div class="crop-info-row" style="margin-top:4px"><span>Crop</span><span class="crop-info-val" id="crop-cur-size">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="crop-modal-footer">
+      <div class="crop-btn reset-btn" onclick="resetCrop()">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7a5 5 0 1 0 1-3"/><path d="M2 2v4h4"/></svg>
+        Reset
+      </div>
+      <div class="crop-footer-spacer"></div>
+      <div class="crop-btn" onclick="closeCropModal()">Cancel</div>
+      <div class="crop-btn primary" onclick="applyCrop()">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1v9h9M1 4h9v9"/></svg>
+        Apply Crop
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN INPUTS -->
+<input type="file" id="img-upload" accept="image/*" style="display:none">
+<input type="file" id="bg-upload" accept="image/*" style="display:none">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script>
+'use strict';
+
+// ──────────────────────────────────────────────
+// CONSTANTS & STATE
+// ──────────────────────────────────────────────
+const CANVAS_W = 1080;
+const CANVAS_H = 1920;
+
+let canvas;
+let currentZoom = 1;
+let layerCounter = 0;
+let undoStack = [];
+let redoStack = [];
+let maxHistory = 30;
+let isHistoryAction = false;
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+window.addEventListener('load', () => {
+  initCanvas();
+  initEvents();
+  addDefaultBackground();
+  fitCanvasToScreen();
+
+  setTimeout(() => {
+    const ov = document.getElementById('loading-overlay');
+    ov.classList.add('hidden');
+    setTimeout(() => ov.remove(), 400);
+  }, 1400);
+});
+
+function initCanvas() {
+  canvas = new fabric.Canvas('main-canvas', {
+    width: CANVAS_W,
+    height: CANVAS_H,
+    backgroundColor: '#1a1a2e',
+    selection: true,
+    preserveObjectStacking: true,
+    renderOnAddRemove: true,
+  });
+
+  // Customize control colors
+  fabric.Object.prototype.set({
+    cornerColor: '#FE2C55',
+    cornerStrokeColor: '#fff',
+    borderColor: '#FE2C55',
+    cornerSize: 10,
+    transparentCorners: false,
+    cornerStyle: 'circle',
+    borderScaleFactor: 1.5,
+  });
+}
+
+function initEvents() {
+  canvas.on('selection:created', onSelectionChange);
+  canvas.on('selection:updated', onSelectionChange);
+  canvas.on('selection:cleared', onSelectionCleared);
+  canvas.on('object:added', () => { if (!isHistoryAction) { saveHistory(); } renderLayerPanel(); updateStatusBar(); if (_canvasReady) markProjectDirty(); });
+  canvas.on('object:removed', () => { if (!isHistoryAction) { saveHistory(); } renderLayerPanel(); updateStatusBar(); if (_canvasReady) markProjectDirty(); });
+  canvas.on('object:modified', () => { if (!isHistoryAction) { saveHistory(); } renderLayerPanel(); updateStatusBar(); if (_canvasReady) markProjectDirty(); });
+  canvas.on('object:moving', () => renderLayerPanel());
+  canvas.on('mouse:dblclick', onCanvasDblClick);
+  canvas.on('mouse:down', onCanvasMouseDown);
+
+  document.getElementById('img-upload').addEventListener('change', handleImageUpload);
+  document.getElementById('bg-upload').addEventListener('change', handleBgUpload);
+  document.addEventListener('keydown', handleKeyDown);
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.getElementById('context-menu').addEventListener('mouseleave', hideContextMenu);
+
+  // Zoom with ctrl+wheel
+  const vp = document.getElementById('canvas-viewport');
+  vp.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      changeZoom(e.deltaY < 0 ? 0.1 : -0.1);
+    }
+  }, { passive: false });
+
+  // Color hex sync
+  document.getElementById('prop-text-color').addEventListener('input', function() {
+    document.getElementById('prop-text-color-hex').value = this.value;
+  });
+  document.getElementById('prop-fill').addEventListener('input', function() {
+    document.getElementById('prop-fill-hex').value = this.value;
+  });
+}
+
+// ──────────────────────────────────────────────
+// DEFAULT BACKGROUND
+// ──────────────────────────────────────────────
+function addDefaultBackground() {
+  const grad = new fabric.Rect({
+    width: CANVAS_W,
+    height: CANVAS_H,
+    left: 0, top: 0,
+    fill: new fabric.Gradient({
+      type: 'linear',
+      gradientUnits: 'pixels',
+      coords: { x1: 0, y1: 0, x2: CANVAS_W, y2: CANVAS_H },
+      colorStops: [
+        { offset: 0, color: '#0d0d2b' },
+        { offset: 0.5, color: '#1a0a2e' },
+        { offset: 1, color: '#0a1628' }
+      ]
+    }),
+    selectable: true,
+    evented: true,
+    layerName: 'Background',
+    layerType: 'bg',
+  });
+  canvas.add(grad);
+  canvas.sendToBack(grad);
+  renderLayerPanel();
+}
+
+// ──────────────────────────────────────────────
+// CANVAS FIT-TO-SCREEN
+// ──────────────────────────────────────────────
+function fitCanvasToScreen() {
+  const vp = document.getElementById('canvas-viewport');
+  const wrapper = document.getElementById('canvas-wrapper');
+
+  const vpW = vp.clientWidth - 80;
+  const vpH = vp.clientHeight - 80;
+
+  const scaleW = vpW / CANVAS_W;
+  const scaleH = vpH / CANVAS_H;
+  currentZoom = Math.min(scaleW, scaleH, 1);
+
+  applyZoom();
+}
+
+function applyZoom() {
+  const wrapper = document.getElementById('canvas-wrapper');
+  const w = Math.round(CANVAS_W * currentZoom);
+  const h = Math.round(CANVAS_H * currentZoom);
+
+  wrapper.style.width = w + 'px';
+  wrapper.style.height = h + 'px';
+  wrapper.style.transform = `scale(${currentZoom})`;
+  wrapper.style.transformOrigin = 'center center';
+  wrapper.style.width = CANVAS_W + 'px';
+  wrapper.style.height = CANVAS_H + 'px';
+
+  // Use CSS scale trick to keep internal 1080x1920 resolution
+  const scaleStr = `scale(${currentZoom})`;
+  wrapper.style.transform = scaleStr;
+  wrapper.style.transformOrigin = 'top left';
+
+  const scaledW = CANVAS_W * currentZoom;
+  const scaledH = CANVAS_H * currentZoom;
+  wrapper.parentElement.style.setProperty('--canvas-display-w', scaledW + 'px');
+  wrapper.parentElement.style.setProperty('--canvas-display-h', scaledH + 'px');
+
+  const vp = document.getElementById('canvas-viewport');
+  vp.style.setProperty('--canvas-scaled-w', scaledW + 'px');
+  vp.style.setProperty('--canvas-scaled-h', scaledH + 'px');
+
+  // Center in viewport
+  const vpW = vp.clientWidth;
+  const vpH = vp.clientHeight - 36;
+  const offX = Math.max(0, (vpW - scaledW) / 2);
+  const offY = Math.max(0, (vpH - scaledH) / 2);
+  wrapper.style.position = 'absolute';
+  wrapper.style.left = offX + 'px';
+  wrapper.style.top = offY + 'px';
+
+  document.getElementById('zoom-indicator').textContent = Math.round(currentZoom * 100) + '%';
+  document.getElementById('bar-zoom-label').textContent = Math.round(currentZoom * 100) + '%';
+}
+
+function changeZoom(delta) {
+  currentZoom = Math.max(0.1, Math.min(3, currentZoom + delta));
+  applyZoom();
+}
+
+function resetZoom() {
+  fitCanvasToScreen();
+}
+
+window.addEventListener('resize', fitCanvasToScreen);
+
+// ──────────────────────────────────────────────
+// HISTORY / UNDO-REDO
+// ──────────────────────────────────────────────
+function saveHistory() {
+  const state = JSON.stringify(canvas.toJSON(['layerName', 'layerType']));
+  undoStack.push(state);
+  if (undoStack.length > maxHistory) undoStack.shift();
+  redoStack = [];
+}
+
+function undo() {
+  if (undoStack.length < 2) return;
+  redoStack.push(undoStack.pop());
+  const prev = undoStack[undoStack.length - 1];
+  if (!prev) return;
+  isHistoryAction = true;
+  canvas.loadFromJSON(prev, () => {
+    canvas.renderAll();
+    renderLayerPanel();
+    isHistoryAction = false;
+    showToast('Undo', 'success');
+  });
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  const next = redoStack.pop();
+  undoStack.push(next);
+  isHistoryAction = true;
+  canvas.loadFromJSON(next, () => {
+    canvas.renderAll();
+    renderLayerPanel();
+    isHistoryAction = false;
+    showToast('Redo', 'success');
+  });
+}
+
+document.getElementById('btn-undo').addEventListener('click', undo);
+document.getElementById('btn-redo').addEventListener('click', redo);
+
+// ──────────────────────────────────────────────
+// LAYER PANEL RENDER (Core State Management)
+// ──────────────────────────────────────────────
+function renderLayerPanel() {
+  const list = document.getElementById('layer-list');
+  const objects = canvas.getObjects();
+  const activeObj = canvas.getActiveObject();
+  list.innerHTML = '';
+
+  // Render in reverse (top layers first)
+  for (let i = objects.length - 1; i >= 0; i--) {
+    const obj = objects[i];
+    if (!obj.layerName) obj.layerName = getDefaultLayerName(obj);
+
+    const isActive = (obj === activeObj) || (activeObj && activeObj._objects && activeObj._objects.includes(obj));
+    const isVisible = obj.visible !== false;
+    const isLocked = !obj.selectable;
+
+    const item = document.createElement('div');
+    item.className = `layer-item${isActive ? ' active' : ''}${isLocked ? ' locked' : ''}`;
+    item.dataset.idx = i;
+
+    // Thumbnail
+    const thumb = document.createElement('div');
+    thumb.className = 'layer-thumb';
+    if (obj.type === 'image') {
+      const img = document.createElement('img');
+      try { img.src = obj.toDataURL({ width: 28, height: 28 }); } catch(e) {}
+      thumb.appendChild(img);
+    } else if (obj.type === 'i-text' || obj.type === 'text') {
+      thumb.textContent = 'Aa';
+      thumb.style.fontSize = '10px'; thumb.style.color = 'var(--accent-cyan)';
+    } else {
+      // Draw shape icon
+      const icon = getShapeIcon(obj.type || 'rect');
+      thumb.innerHTML = icon;
+    }
+
+    // Info
+    const info = document.createElement('div');
+    info.className = 'layer-info';
+
+    // Name row: text + pencil icon
+    const nameRow = document.createElement('div');
+    nameRow.className = 'layer-name-row';
+
+    const nameWrap = document.createElement('div');
+    nameWrap.className = 'layer-name rename-hint';
+    nameWrap.textContent = obj.layerName;
+    nameWrap.title = 'Double-click to rename';
+
+    const editIcon = document.createElement('div');
+    editIcon.className = 'layer-name-edit-icon';
+    editIcon.title = 'Rename layer';
+    editIcon.innerHTML = `<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6.5 1.5l2 2-5 5H1.5v-2l5-5z"/></svg>`;
+
+    // Double-click on name text → rename
+    nameWrap.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      startRename(nameRow, nameWrap, editIcon, obj);
+    });
+
+    // Click pencil icon → rename
+    editIcon.addEventListener('click', e => {
+      e.stopPropagation();
+      startRename(nameRow, nameWrap, editIcon, obj);
+    });
+
+    nameRow.appendChild(nameWrap);
+    nameRow.appendChild(editIcon);
+
+    const typeLabel = document.createElement('div');
+    typeLabel.className = 'layer-type';
+    typeLabel.textContent = obj.type || 'object';
+
+    info.appendChild(nameRow);
+    info.appendChild(typeLabel);
+
+    // Controls
+    const controls = document.createElement('div');
+    controls.className = 'layer-controls';
+
+    // Eye (visibility)
+    const eyeBtn = document.createElement('div');
+    eyeBtn.className = `layer-ctrl-btn ${isVisible ? 'active' : ''}`;
+    eyeBtn.innerHTML = isVisible
+      ? `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 7s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4z"/><circle cx="7" cy="7" r="2"/></svg>`
+      : `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 1l12 12M5.5 5.6A2 2 0 0 0 9 9M3 3.7C1.6 5 1 7 1 7s2 4 6 4c1.1 0 2-.3 2.8-.7M7 3c3.5.3 6 4 6 4s-.7 1.7-2 3"/></svg>`;
+    eyeBtn.title = isVisible ? 'Hide layer' : 'Show layer';
+    eyeBtn.addEventListener('click', e => { e.stopPropagation(); toggleVisibility(obj); });
+
+    // Lock
+    const lockBtn = document.createElement('div');
+    lockBtn.className = `layer-ctrl-btn ${isLocked ? 'locked-active' : ''}`;
+    lockBtn.innerHTML = isLocked
+      ? `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="6" width="8" height="6" rx="1"/><path d="M5 6V4.5a2 2 0 0 1 4 0V6"/></svg>`
+      : `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="6" width="8" height="6" rx="1"/><path d="M5 6V4a2 2 0 1 1 4 0"/></svg>`;
+    lockBtn.title = isLocked ? 'Unlock layer' : 'Lock layer';
+    lockBtn.addEventListener('click', e => { e.stopPropagation(); toggleLock(obj); });
+
+    controls.appendChild(eyeBtn);
+    controls.appendChild(lockBtn);
+
+    item.appendChild(thumb);
+    item.appendChild(info);
+    item.appendChild(controls);
+
+    // Single click to select (ignore if double-clicking to rename)
+    let clickTimer = null;
+    item.addEventListener('click', e => {
+      // Don't select if clicking on controls or name input
+      if (e.target.closest('.layer-controls') || e.target.closest('.layer-name-input')) return;
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; return; }
+      clickTimer = setTimeout(() => { clickTimer = null; selectLayer(obj); }, 180);
+    });
+    item.addEventListener('dblclick', e => {
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
+    });
+
+    list.appendChild(item);
+  }
+}
+
+function getDefaultLayerName(obj) {
+  layerCounter++;
+  if (obj.type === 'i-text' || obj.type === 'text') return `Text ${layerCounter}`;
+  if (obj.type === 'image') return `Image ${layerCounter}`;
+  if (obj.type === 'rect') return `Rectangle ${layerCounter}`;
+  if (obj.type === 'circle') return `Circle ${layerCounter}`;
+  if (obj.type === 'triangle') return `Triangle ${layerCounter}`;
+  if (obj.type === 'line') return `Line ${layerCounter}`;
+  if (obj.type === 'polygon') return `Star ${layerCounter}`;
+  if (obj.type === 'group') return `Group ${layerCounter}`;
+  if (obj.layerType === 'bg') return `Background`;
+  return `Layer ${layerCounter}`;
+}
+
+function getShapeIcon(type) {
+  const icons = {
+    rect: `<svg viewBox="0 0 14 14" fill="none" stroke="var(--accent-pink)" stroke-width="1.3"><rect x="2" y="3" width="10" height="8" rx="1"/></svg>`,
+    circle: `<svg viewBox="0 0 14 14" fill="none" stroke="var(--accent-cyan)" stroke-width="1.3"><circle cx="7" cy="7" r="5"/></svg>`,
+    triangle: `<svg viewBox="0 0 14 14" fill="none" stroke="var(--accent-gold)" stroke-width="1.3"><path d="M7 2L13 12H1L7 2z"/></svg>`,
+    polygon: `<svg viewBox="0 0 14 14" fill="none" stroke="var(--accent-gold)" stroke-width="1.3"><path d="M7 1l1.6 3.7L13 5.1l-3 3 .7 4.1L7 10.2l-3.7 2-.3-.1.7-4L.5 5.1l4.3-.4z"/></svg>`,
+    line: `<svg viewBox="0 0 14 14" fill="none" stroke="var(--text-secondary)" stroke-width="1.5"><line x1="2" y1="12" x2="12" y2="2"/></svg>`,
+    group: `<svg viewBox="0 0 14 14" fill="none" stroke="var(--accent-cyan)" stroke-width="1.3"><rect x="1" y="1" width="12" height="12" rx="1" stroke-dasharray="2 2"/></svg>`,
+  };
+  return icons[type] || icons.rect;
+}
+
+function startRename(nameRow, nameEl, iconEl, obj) {
+  // Already editing?
+  if (nameRow.querySelector('.layer-name-input')) return;
+
+  const originalName = obj.layerName || '';
+
+  // Hide text + icon, show input
+  nameEl.style.display = 'none';
+  iconEl.style.display = 'none';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'layer-name-input';
+  input.value = originalName;
+  input.maxLength = 48;
+  input.spellcheck = false;
+  nameRow.insertBefore(input, nameEl);
+
+  // Focus + select all
+  requestAnimationFrame(() => { input.focus(); input.select(); });
+
+  let committed = false;
+
+  const commit = () => {
+    if (committed) return;
+    committed = true;
+    const val = input.value.trim();
+    obj.layerName = val || originalName;
+    // Update the name text in-place (no full re-render needed)
+    nameEl.textContent = obj.layerName;
+    input.remove();
+    nameEl.style.display = '';
+    iconEl.style.display = '';
+    // Flash cyan to confirm
+    nameEl.style.color = 'var(--accent-cyan)';
+    setTimeout(() => { nameEl.style.color = ''; }, 600);
+    if (val && val !== originalName) {
+      markProjectDirty();
+    }
+  };
+
+  const cancel = () => {
+    if (committed) return;
+    committed = true;
+    input.remove();
+    nameEl.style.display = '';
+    iconEl.style.display = '';
+  };
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+  });
+  input.addEventListener('click', e => e.stopPropagation());
+  input.addEventListener('mousedown', e => e.stopPropagation());
+}
+
+function selectLayer(obj) {
+  canvas.setActiveObject(obj);
+  canvas.renderAll();
+  onSelectionChange();
+}
+
+function toggleVisibility(obj) {
+  obj.visible = !obj.visible;
+  canvas.renderAll();
+  renderLayerPanel();
+}
+
+function toggleLock(obj) {
+  obj.selectable = !obj.selectable;
+  obj.evented = obj.selectable;
+  if (!obj.selectable) {
+    canvas.discardActiveObject();
+    canvas.renderAll();
+  }
+  renderLayerPanel();
+}
+
+// ──────────────────────────────────────────────
+// SELECTION EVENTS → UPDATE PROPERTY PANEL
+// ──────────────────────────────────────────────
+function onSelectionChange() {
+  const obj = canvas.getActiveObject();
+  renderLayerPanel();
+  updatePropertiesPanel(obj);
+}
+
+function onSelectionCleared() {
+  renderLayerPanel();
+  document.getElementById('no-selection').style.display = '';
+  document.getElementById('text-props').style.display = 'none';
+  document.getElementById('image-props').style.display = 'none';
+  document.getElementById('shape-props').style.display = 'none';
+  document.getElementById('transform-props').style.display = 'none';
+}
+
+function updatePropertiesPanel(obj) {
+  const noSel = document.getElementById('no-selection');
+  const textProps = document.getElementById('text-props');
+  const imgProps = document.getElementById('image-props');
+  const shapeProps = document.getElementById('shape-props');
+  const xfProps = document.getElementById('transform-props');
+
+  noSel.style.display = 'none';
+  textProps.style.display = 'none';
+  imgProps.style.display = 'none';
+  shapeProps.style.display = 'none';
+  xfProps.style.display = 'none';
+
+  if (!obj) { noSel.style.display = ''; return; }
+
+  xfProps.style.display = '';
+  document.getElementById('prop-opacity').value = obj.opacity || 1;
+  document.getElementById('prop-op-val').textContent = (obj.opacity || 1).toFixed(2);
+  document.getElementById('prop-angle').value = Math.round(obj.angle || 0);
+  document.getElementById('prop-ang-val').textContent = Math.round(obj.angle || 0) + '°';
+
+  const type = obj.type;
+  if (type === 'i-text' || type === 'text') {
+    textProps.style.display = '';
+    setFontPickerValue(obj.fontFamily || 'Noto Sans Devanagari');
+    document.getElementById('prop-font-size').value = obj.fontSize || 72;
+    document.getElementById('prop-line-height').value = obj.lineHeight || 1.2;
+    document.getElementById('prop-lh-val').textContent = (obj.lineHeight || 1.2).toFixed(2);
+    const fill = typeof obj.fill === 'string' ? obj.fill : '#ffffff';
+    document.getElementById('prop-text-color').value = fill.startsWith('#') ? fill : '#ffffff';
+    document.getElementById('prop-text-color-hex').value = fill.startsWith('#') ? fill : '#ffffff';
+
+    document.getElementById('prop-stroke-color').value = obj.stroke || '#000000';
+    document.getElementById('prop-stroke-width').value = obj.strokeWidth || 0;
+    document.getElementById('prop-sw-val').textContent = obj.strokeWidth || 0;
+
+    if (obj.shadow) {
+      document.getElementById('prop-shadow-on').checked = true;
+      document.getElementById('prop-shadow-color').value = obj.shadow.color || '#000000';
+      document.getElementById('prop-shadow-blur').value = obj.shadow.blur || 10;
+      document.getElementById('prop-shb-val').textContent = obj.shadow.blur || 10;
+      document.getElementById('prop-shadow-ox').value = obj.shadow.offsetX || 3;
+      document.getElementById('prop-shox-val').textContent = obj.shadow.offsetX || 3;
+      document.getElementById('prop-shadow-oy').value = obj.shadow.offsetY || 3;
+      document.getElementById('prop-shoy-val').textContent = obj.shadow.offsetY || 3;
+    } else {
+      document.getElementById('prop-shadow-on').checked = false;
+    }
+  } else if (type === 'image') {
+    imgProps.style.display = '';
+    updateCropBadge(obj);
+    // Read filter values back
+    const filters = obj.filters || [];
+    let bright = 0, cont = 0, sat = 0, blur = 0, gray = false, inv = false;
+    filters.forEach(f => {
+      if (!f) return;
+      if (f instanceof fabric.Image.filters.Brightness) bright = f.brightness;
+      if (f instanceof fabric.Image.filters.Contrast) cont = f.contrast;
+      if (f instanceof fabric.Image.filters.Saturation) sat = f.saturation;
+      if (f instanceof fabric.Image.filters.Blur) blur = f.blur;
+      if (f instanceof fabric.Image.filters.Grayscale) gray = true;
+      if (f instanceof fabric.Image.filters.Invert) inv = true;
+    });
+    document.getElementById('prop-brightness').value = bright;
+    document.getElementById('prop-br-val').textContent = bright.toFixed(2);
+    document.getElementById('prop-contrast').value = cont;
+    document.getElementById('prop-ct-val').textContent = cont.toFixed(2);
+    document.getElementById('prop-saturation').value = sat;
+    document.getElementById('prop-sat-val').textContent = sat.toFixed(2);
+    document.getElementById('prop-img-blur').value = blur;
+    document.getElementById('prop-ibl-val').textContent = blur.toFixed(1);
+    document.getElementById('prop-grayscale').checked = gray;
+    document.getElementById('prop-invert').checked = inv;
+  } else if (['rect', 'circle', 'triangle', 'polygon', 'line'].includes(type)) {
+    shapeProps.style.display = '';
+    const fill = typeof obj.fill === 'string' ? obj.fill : '#FE2C55';
+    document.getElementById('prop-fill').value = fill.startsWith('#') ? fill : '#FE2C55';
+    document.getElementById('prop-fill-hex').value = fill.startsWith('#') ? fill : '#FE2C55';
+    document.getElementById('prop-fill-opacity').value = obj.opacity || 1;
+    document.getElementById('prop-fo-val').textContent = (obj.opacity || 1).toFixed(2);
+    document.getElementById('prop-shape-stroke').value = obj.stroke || '#ffffff';
+    document.getElementById('prop-shape-sw').value = obj.strokeWidth || 0;
+    document.getElementById('prop-ssw-val').textContent = obj.strokeWidth || 0;
+  }
+}
+
+// ──────────────────────────────────────────────
+// APPLY PROPERTY CHANGES
+// ──────────────────────────────────────────────
+function applyTextProp() {
+  const obj = canvas.getActiveObject();
+  if (!obj || (obj.type !== 'i-text' && obj.type !== 'text')) return;
+  obj.set({
+    fontFamily: currentFontFamily,
+    fontSize: parseInt(document.getElementById('prop-font-size').value),
+    lineHeight: parseFloat(document.getElementById('prop-line-height').value),
+    fill: document.getElementById('prop-text-color').value,
+    stroke: document.getElementById('prop-stroke-color').value,
+    strokeWidth: parseFloat(document.getElementById('prop-stroke-width').value),
+  });
+  if (document.getElementById('prop-shadow-on').checked) {
+    obj.set('shadow', new fabric.Shadow({
+      color: document.getElementById('prop-shadow-color').value,
+      blur: parseInt(document.getElementById('prop-shadow-blur').value),
+      offsetX: parseInt(document.getElementById('prop-shadow-ox').value),
+      offsetY: parseInt(document.getElementById('prop-shadow-oy').value),
+    }));
+  } else {
+    obj.set('shadow', null);
+  }
+  canvas.renderAll();
+}
+
+function setTextAlign(align) {
+  const obj = canvas.getActiveObject();
+  if (!obj || (obj.type !== 'i-text' && obj.type !== 'text')) return;
+  obj.set('textAlign', align);
+  canvas.renderAll();
+}
+
+function applyImageFilter() {
+  const obj = canvas.getActiveObject();
+  if (!obj || obj.type !== 'image') return;
+
+  const brightness = parseFloat(document.getElementById('prop-brightness').value);
+  const contrast = parseFloat(document.getElementById('prop-contrast').value);
+  const saturation = parseFloat(document.getElementById('prop-saturation').value);
+  const blur = parseFloat(document.getElementById('prop-img-blur').value);
+  const isGray = document.getElementById('prop-grayscale').checked;
+  const isInvert = document.getElementById('prop-invert').checked;
+
+  const filters = [];
+  if (brightness !== 0) filters.push(new fabric.Image.filters.Brightness({ brightness }));
+  if (contrast !== 0) filters.push(new fabric.Image.filters.Contrast({ contrast }));
+  if (saturation !== 0) filters.push(new fabric.Image.filters.Saturation({ saturation }));
+  if (blur > 0) filters.push(new fabric.Image.filters.Blur({ blur }));
+  if (isGray) filters.push(new fabric.Image.filters.Grayscale());
+  if (isInvert) filters.push(new fabric.Image.filters.Invert());
+
+  obj.filters = filters;
+  obj.applyFilters();
+  canvas.renderAll();
+}
+
+function applyShapeProp() {
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  obj.set({
+    fill: document.getElementById('prop-fill').value,
+    opacity: parseFloat(document.getElementById('prop-fill-opacity').value),
+    stroke: document.getElementById('prop-shape-stroke').value,
+    strokeWidth: parseFloat(document.getElementById('prop-shape-sw').value),
+  });
+  canvas.renderAll();
+}
+
+function applyTransform() {
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  obj.set({
+    opacity: parseFloat(document.getElementById('prop-opacity').value),
+    angle: parseInt(document.getElementById('prop-angle').value),
+  });
+  document.getElementById('prop-ang-val').textContent = document.getElementById('prop-angle').value + '°';
+  canvas.renderAll();
+}
+
+function syncColorFromHex(colorId, hexId) {
+  const hex = document.getElementById(hexId).value;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    document.getElementById(colorId).value = hex;
+  }
+}
+
+function updateRangeVal(el, valId) {
+  const span = document.getElementById(valId);
+  if (!span) return;
+  if (valId.includes('ang')) span.textContent = el.value + '°';
+  else span.textContent = parseFloat(el.value).toFixed(el.step && el.step.includes('.') ? 2 : 0);
+}
+
+// ──────────────────────────────────────────────
+// ADD OBJECTS
+// ──────────────────────────────────────────────
+function addText() {
+  const text = new fabric.IText('नमस्ते! Hello', {
+    left: CANVAS_W / 2 - 200,
+    top: CANVAS_H / 2 - 60,
+    fontFamily: 'Noto Sans Devanagari',
+    fontSize: 96,
+    fill: '#ffffff',
+    stroke: '#000000',
+    strokeWidth: 0,
+    textAlign: 'center',
+    shadow: null,
+    lineHeight: 1.2,
+    layerName: 'Text ' + (++layerCounter),
+  });
+  canvas.add(text);
+  canvas.setActiveObject(text);
+  canvas.renderAll();
+  showToast('Text layer added', 'success');
+}
+
+function addShape(type) {
+  let obj;
+  const baseOpts = {
+    left: CANVAS_W / 2 - 200,
+    top: CANVAS_H / 2 - 200,
+    fill: '#FE2C55',
+    stroke: null,
+    strokeWidth: 0,
+    opacity: 1,
+  };
+
+  if (type === 'rect') {
+    obj = new fabric.Rect({ ...baseOpts, width: 400, height: 300, rx: 20, ry: 20, layerName: 'Rectangle ' + (++layerCounter) });
+  } else if (type === 'circle') {
+    obj = new fabric.Circle({ ...baseOpts, radius: 200, layerName: 'Circle ' + (++layerCounter) });
+  } else if (type === 'triangle') {
+    obj = new fabric.Triangle({ ...baseOpts, width: 400, height: 350, layerName: 'Triangle ' + (++layerCounter) });
+  } else if (type === 'line') {
+    obj = new fabric.Line([100, CANVAS_H/2, CANVAS_W-100, CANVAS_H/2], {
+      stroke: '#25F4EE', strokeWidth: 8, left: 100, top: CANVAS_H/2,
+      layerName: 'Line ' + (++layerCounter),
+    });
+  } else if (type === 'star') {
+    const points = createStarPoints(CANVAS_W/2, CANVAS_H/2, 5, 220, 100);
+    obj = new fabric.Polygon(points, { ...baseOpts, left: CANVAS_W/2-220, top: CANVAS_H/2-220, layerName: 'Star ' + (++layerCounter) });
+  }
+
+  if (obj) {
+    canvas.add(obj);
+    canvas.setActiveObject(obj);
+    canvas.renderAll();
+    showToast(type.charAt(0).toUpperCase() + type.slice(1) + ' added', 'success');
+  }
+}
+
+function createStarPoints(cx, cy, spikes, outerR, innerR) {
+  const points = [];
+  const step = Math.PI / spikes;
+  for (let i = 0; i < 2 * spikes; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = i * step - Math.PI / 2;
+    points.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+  }
+  return points;
+}
+
+function addGradientBg() {
+  const colors = [
+    ['#0d0d2b', '#1a0a2e'],
+    ['#1a0000', '#2d1428'],
+    ['#002200', '#0a1a0a'],
+    ['#1a1a00', '#2d2800'],
+    ['#FE2C55', '#25F4EE'],
+    ['#0f0c29', '#302b63'],
+  ];
+  const pair = colors[Math.floor(Math.random() * colors.length)];
+  const bg = new fabric.Rect({
+    width: CANVAS_W, height: CANVAS_H, left: 0, top: 0,
+    fill: new fabric.Gradient({
+      type: 'linear',
+      gradientUnits: 'pixels',
+      coords: { x1: 0, y1: 0, x2: CANVAS_W, y2: CANVAS_H },
+      colorStops: [
+        { offset: 0, color: pair[0] },
+        { offset: 1, color: pair[1] }
+      ]
+    }),
+    layerName: 'Gradient BG',
+    layerType: 'bg',
+  });
+  canvas.add(bg);
+  canvas.sendToBack(bg);
+  canvas.renderAll();
+  showToast('Gradient background added', 'success');
+}
+
+// ──────────────────────────────────────────────
+// IMAGE UPLOAD
+// ──────────────────────────────────────────────
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    fabric.Image.fromURL(ev.target.result, img => {
+      // Scale to fit canvas width
+      const scale = Math.min(CANVAS_W / img.width, CANVAS_H / img.height, 1);
+      img.set({
+        left: (CANVAS_W - img.width * scale) / 2,
+        top: (CANVAS_H - img.height * scale) / 2,
+        scaleX: scale,
+        scaleY: scale,
+        layerName: file.name.replace(/\.[^.]+$/, '') || 'Image ' + (++layerCounter),
+      });
+      canvas.add(img);
+      canvas.setActiveObject(img);
+      canvas.renderAll();
+      showToast(`Image "${file.name}" added`, 'success');
+    });
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function handleBgUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    fabric.Image.fromURL(ev.target.result, img => {
+      const scale = Math.max(CANVAS_W / img.width, CANVAS_H / img.height);
+      img.set({
+        left: (CANVAS_W - img.width * scale) / 2,
+        top: (CANVAS_H - img.height * scale) / 2,
+        scaleX: scale, scaleY: scale,
+        layerName: 'Background Photo',
+        layerType: 'bg',
+      });
+      canvas.add(img);
+      canvas.sendToBack(img);
+      canvas.renderAll();
+      showToast('Background image set', 'success');
+    });
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+// ──────────────────────────────────────────────
+// LAYER OPERATIONS
+// ──────────────────────────────────────────────
+function moveLayerUp() {
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  canvas.bringForward(obj);
+  canvas.renderAll();
+  renderLayerPanel();
+}
+
+function moveLayerDown() {
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  canvas.sendBackwards(obj);
+  canvas.renderAll();
+  renderLayerPanel();
+}
+
+function duplicateActiveLayer() {
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  obj.clone(clone => {
+    clone.set({
+      left: obj.left + 40,
+      top: obj.top + 40,
+      layerName: (obj.layerName || 'Layer') + ' Copy',
+    });
+    canvas.add(clone);
+    canvas.setActiveObject(clone);
+    canvas.renderAll();
+    showToast('Layer duplicated', 'success');
+  });
+}
+
+function deleteActiveLayer() {
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  canvas.remove(obj);
+  canvas.discardActiveObject();
+  canvas.renderAll();
+  showToast('Layer deleted', 'success');
+}
+
+// ──────────────────────────────────────────────
+// CONTEXT MENU
+// ──────────────────────────────────────────────
+function onCanvasMouseDown(opt) {
+  if (opt.e.button === 2) {
+    const obj = canvas.findTarget(opt.e);
+    if (obj) {
+      canvas.setActiveObject(obj);
+      canvas.renderAll();
+    }
+    showContextMenu(opt.e.clientX, opt.e.clientY);
+    opt.e.preventDefault();
+  } else {
+    hideContextMenu();
+  }
+}
+
+function showContextMenu(x, y) {
+  const menu = document.getElementById('context-menu');
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+  menu.style.display = 'block';
+}
+
+function hideContextMenu() {
+  document.getElementById('context-menu').style.display = 'none';
+}
+
+function ctxDuplicate() { duplicateActiveLayer(); hideContextMenu(); }
+function ctxDelete() { deleteActiveLayer(); hideContextMenu(); }
+function ctxBringToFront() {
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.bringToFront(obj); canvas.renderAll(); renderLayerPanel(); }
+  hideContextMenu();
+}
+function ctxSendToBack() {
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.sendToBack(obj); canvas.renderAll(); renderLayerPanel(); }
+  hideContextMenu();
+}
+function ctxGroup() {
+  const sel = canvas.getActiveObject();
+  if (sel && sel.type === 'activeSelection') {
+    sel.toGroup();
+    const group = canvas.getActiveObject();
+    if (group) group.layerName = 'Group ' + (++layerCounter);
+    canvas.renderAll(); renderLayerPanel();
+    showToast('Grouped', 'success');
+  }
+  hideContextMenu();
+}
+function ctxUngroup() {
+  const sel = canvas.getActiveObject();
+  if (sel && sel.type === 'group') {
+    sel.toActiveSelection();
+    canvas.renderAll(); renderLayerPanel();
+    showToast('Ungrouped', 'success');
+  }
+  hideContextMenu();
+}
+
+// ──────────────────────────────────────────────
+// DOUBLE-CLICK → ENTER TEXT EDIT
+// ──────────────────────────────────────────────
+function onCanvasDblClick(opt) {
+  const obj = canvas.findTarget(opt.e);
+  if (obj && (obj.type === 'i-text' || obj.type === 'text')) {
+    canvas.setActiveObject(obj);
+    obj.enterEditing();
+    obj.selectAll();
+    canvas.renderAll();
+  }
+}
+
+// ──────────────────────────────────────────────
+// KEYBOARD SHORTCUTS
+// ──────────────────────────────────────────────
+function handleKeyDown(e) {
+  const tag = document.activeElement.tagName.toLowerCase();
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key === 'z') { e.preventDefault(); undo(); return; }
+    if (e.key === 'y' || (e.shiftKey && e.key === 'z')) { e.preventDefault(); redo(); return; }
+    if (e.key === 'd') { e.preventDefault(); duplicateActiveLayer(); return; }
+    if (e.key === 'a') { e.preventDefault(); canvas.discardActiveObject(); canvas.requestRenderAll(); setTimeout(() => { const objs = canvas.getObjects(); if (objs.length) { const sel = new fabric.ActiveSelection(objs, { canvas }); canvas.setActiveObject(sel); canvas.renderAll(); } }); return; }
+  }
+
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    const obj = canvas.getActiveObject();
+    if (obj && !obj.isEditing) { deleteActiveLayer(); }
+  }
+  if (e.key === 't' || e.key === 'T') { if (!e.ctrlKey) addText(); }
+  if (e.key === 'v' || e.key === 'V') { setTool('select'); }
+  if (e.key === 'Escape') { canvas.discardActiveObject(); canvas.renderAll(); hideContextMenu(); }
+
+  // Nudge
+  const obj = canvas.getActiveObject();
+  if (obj) {
+    const step = e.shiftKey ? 10 : 1;
+    if (e.key === 'ArrowLeft') { obj.left -= step; canvas.renderAll(); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { obj.left += step; canvas.renderAll(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { obj.top -= step; canvas.renderAll(); e.preventDefault(); }
+    if (e.key === 'ArrowDown') { obj.top += step; canvas.renderAll(); e.preventDefault(); }
+  }
+}
+
+// ──────────────────────────────────────────────
+// TOOL SELECTION
+// ──────────────────────────────────────────────
+function setTool(tool) {
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('tool-' + tool);
+  if (btn) btn.classList.add('active');
+}
+
+// ──────────────────────────────────────────────
+// STATUS BAR
+// ──────────────────────────────────────────────
+function updateStatusBar() {
+  const n = canvas.getObjects().length;
+  document.getElementById('bar-object-count').textContent = n + ' layer' + (n !== 1 ? 's' : '');
+  document.getElementById('history-info').textContent = n + ' object' + (n !== 1 ? 's' : '');
+}
+
+// ──────────────────────────────────────────────
+// EXPORT
+// ──────────────────────────────────────────────
+document.getElementById('btn-export').addEventListener('click', exportHighRes);
+document.getElementById('btn-export-png').addEventListener('click', exportPNG);
+
+// Ctrl+S quick save
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); quickSave(); }
+});
+
+function exportHighRes() {
+  // Deselect all
+  canvas.discardActiveObject();
+  canvas.renderAll();
+
+  const dataURL = canvas.toDataURL({
+    format: 'png',
+    quality: 1.0,
+    multiplier: 1,
+    width: CANVAS_W,
+    height: CANVAS_H,
+  });
+
+  const a = document.createElement('a');
+  a.href = dataURL;
+  a.download = 'nepaltok-1080x1920.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('Exported 1080×1920 PNG!', 'success');
+}
+
+function exportPNG() {
+  canvas.discardActiveObject();
+  canvas.renderAll();
+
+  const dataURL = canvas.toDataURL({
+    format: 'png',
+    quality: 0.92,
+    multiplier: 0.5,
+  });
+
+  const a = document.createElement('a');
+  a.href = dataURL;
+  a.download = 'nepaltok-preview.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('Preview PNG exported', 'success');
+}
+
+// ──────────────────────────────────────────────
+// TOAST NOTIFICATIONS
+// ──────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<div class="toast-dot"></div><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(20px)';
+    toast.style.transition = 'all 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+// ──────────────────────────────────────────────
+// RESIZE
+// ──────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  fitCanvasToScreen();
+});
+
+
+// ──────────────────────────────────────────────
+// PROJECT MANAGER (localStorage)
+// ──────────────────────────────────────────────
+const PM_KEY_PREFIX = 'nepaltok_proj_';
+const PM_INDEX_KEY  = 'nepaltok_index';
+let currentProjectId = null;
+let currentProjectName = 'Untitled';
+let pmCurrentTab = 'new';
+
+// ── Open / Close Modal ──
+function openProjectsModal(tab) {
+  tab = tab || 'new';
+  // sync save name field to current project name
+  const saveNameEl = document.getElementById('pm-save-name');
+  if (saveNameEl) saveNameEl.value = currentProjectName || '';
+  document.getElementById('projects-modal-overlay').classList.add('open');
+  switchPmTab(tab);
+  updateStorageInfo();
+}
+function closeProjectsModal() {
+  document.getElementById('projects-modal-overlay').classList.remove('open');
+}
+// Close on backdrop click
+document.getElementById('projects-modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('projects-modal-overlay')) closeProjectsModal();
+});
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('projects-modal-overlay').classList.contains('open')) {
+    closeProjectsModal();
+  }
+});
+
+// ── Tab switching ──
+function switchPmTab(tab) {
+  pmCurrentTab = tab;
+  document.getElementById('pm-tab-new-btn').classList.toggle('active', tab === 'new');
+  document.getElementById('pm-tab-saved-btn').classList.toggle('active', tab === 'saved');
+  document.getElementById('pm-new-tab').style.display = tab === 'new' ? '' : 'none';
+  document.getElementById('pm-saved-tab').style.display = tab === 'saved' ? '' : 'none';
+  if (tab === 'saved') renderProjectsGrid();
+}
+
+// ── Project index helpers ──
+function getProjectIndex() {
+  try { return JSON.parse(localStorage.getItem(PM_INDEX_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveProjectIndex(idx) {
+  localStorage.setItem(PM_INDEX_KEY, JSON.stringify(idx));
+}
+
+// ── Generate thumbnail ──
+function generateThumb() {
+  canvas.discardActiveObject();
+  canvas.renderAll();
+  try {
+    return canvas.toDataURL({ format: 'jpeg', quality: 0.4, multiplier: 0.15 });
+  } catch(e) { return null; }
+}
+
+// ── Save current project ──
+function saveCurrentProject() {
+  const nameInput = document.getElementById('pm-save-name');
+  const name = (nameInput.value.trim() || currentProjectName || 'Untitled').slice(0, 48);
+  nameInput.value = name;
+  currentProjectName = name;
+  updateHeaderTitle(name);
+
+  const id = currentProjectId || ('proj_' + Date.now());
+  currentProjectId = id;
+
+  const thumb = generateThumb();
+  const state = canvas.toJSON(['layerName', 'layerType']);
+
+  // Check size — images inflate JSON a lot
+  const data = JSON.stringify({ id, name, thumb, state, saved: Date.now() });
+  if (data.length > 4.5 * 1024 * 1024) {
+    showToast('Project too large to save (>4.5MB). Try removing images.', 'error');
+    return;
+  }
+
+  try {
+    localStorage.setItem(PM_KEY_PREFIX + id, data);
+    const idx = getProjectIndex();
+    const existing = idx.findIndex(p => p.id === id);
+    const meta = { id, name, saved: Date.now(), thumb };
+    if (existing >= 0) idx[existing] = meta;
+    else idx.unshift(meta);
+    saveProjectIndex(idx);
+    showToast(`"${name}" saved!`, 'success');
+    document.getElementById('pm-project-count').textContent = '(' + idx.length + ')';
+    renderProjectsGrid();
+    updateStorageInfo();
+  } catch(e) {
+    if (e.name === 'QuotaExceededError') {
+      showToast('Storage full! Delete older projects first.', 'error');
+    } else {
+      showToast('Save failed: ' + e.message, 'error');
+    }
+  }
+}
+
+// ── Quick save (Ctrl+S) ──
+function quickSave() {
+  const nameInput = document.getElementById('pm-save-name');
+  if (!nameInput.value.trim()) nameInput.value = currentProjectName || 'Untitled';
+  saveCurrentProject();
+}
+
+// ── Load project ──
+function loadProject(id) {
+  try {
+    const raw = localStorage.getItem(PM_KEY_PREFIX + id);
+    if (!raw) { showToast('Project not found', 'error'); return; }
+    const data = JSON.parse(raw);
+    canvas.loadFromJSON(data.state, () => {
+      canvas.renderAll();
+      renderLayerPanel();
+      updateStatusBar();
+      currentProjectId = data.id;
+      currentProjectName = data.name;
+      document.getElementById('pm-save-name').value = data.name;
+      updateHeaderTitle(data.name);
+      saveHistory();
+      showToast(`"${data.name}" loaded`, 'success');
+      closeProjectsModal();
+    });
+  } catch(e) {
+    showToast('Failed to load project: ' + e.message, 'error');
+  }
+}
+
+// ── Delete project ──
+function deleteProject(id, e) {
+  e.stopPropagation();
+  const idx = getProjectIndex();
+  const proj = idx.find(p => p.id === id);
+  if (!proj) return;
+  if (!confirm(`Delete "${proj.name}"? This cannot be undone.`)) return;
+  localStorage.removeItem(PM_KEY_PREFIX + id);
+  const newIdx = idx.filter(p => p.id !== id);
+  saveProjectIndex(newIdx);
+  if (currentProjectId === id) { currentProjectId = null; updateHeaderTitle('Untitled'); }
+  showToast(`"${proj.name}" deleted`, 'success');
+  renderProjectsGrid();
+  updateStorageInfo();
+  document.getElementById('pm-project-count').textContent = newIdx.length ? '(' + newIdx.length + ')' : '';
+}
+
+// ── Render saved projects grid ──
+function renderProjectsGrid() {
+  const grid = document.getElementById('pm-projects-grid');
+  const idx = getProjectIndex();
+  document.getElementById('pm-project-count').textContent = idx.length ? '(' + idx.length + ')' : '';
+
+  if (!idx.length) {
+    grid.innerHTML = `
+      <div class="pm-empty" style="grid-column:1/-1">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.3">
+          <rect x="4" y="6" width="28" height="24" rx="3"/>
+          <path d="M12 14h12M12 20h8"/>
+        </svg>
+        <strong>No saved projects yet</strong>
+        Switch to the "New Project" tab to start, then save here.
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = '';
+  idx.forEach(meta => {
+    const card = document.createElement('div');
+    card.className = 'pm-project-card';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'pm-card-thumb';
+    if (meta.thumb) {
+      const img = document.createElement('img');
+      img.src = meta.thumb;
+      img.alt = meta.name;
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = `<div class="pm-card-thumb-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h4"/></svg>
+        No preview
+      </div>`;
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'pm-card-actions';
+    actions.innerHTML = `
+      <div class="pm-card-action-btn open-btn" title="Open project" onclick="loadProject('${meta.id}')">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+      </div>
+      <div class="pm-card-action-btn" title="Delete project" onclick="deleteProject('${meta.id}', event)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h8M4.5 3V2h3v1M4 3l.5 7h3L8 3"/></svg>
+      </div>`;
+
+    const info = document.createElement('div');
+    info.className = 'pm-card-info';
+    const d = new Date(meta.saved);
+    const dateStr = d.toLocaleDateString(undefined, { month:'short', day:'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit' });
+    info.innerHTML = `
+      <div class="pm-card-name" title="${meta.name}">${meta.name}</div>
+      <div class="pm-card-date">${dateStr}</div>`;
+
+    // Active project indicator
+    if (meta.id === currentProjectId) {
+      const badge = document.createElement('div');
+      badge.style.cssText = 'position:absolute;bottom:42px;left:8px;font-size:9px;background:var(--accent-pink);color:#fff;padding:2px 6px;border-radius:10px;font-weight:600;letter-spacing:0.04em';
+      badge.textContent = 'ACTIVE';
+      card.appendChild(badge);
+    }
+
+    card.appendChild(thumb);
+    card.appendChild(actions);
+    card.appendChild(info);
+    card.addEventListener('click', () => loadProject(meta.id));
+    grid.appendChild(card);
+  });
+}
+
+// ── Storage info ──
+function updateStorageInfo() {
+  try {
+    let used = 0;
+    for (let k in localStorage) {
+      if (k.startsWith(PM_KEY_PREFIX) || k === PM_INDEX_KEY) {
+        used += (localStorage[k] || '').length;
+      }
+    }
+    const usedKB = (used / 1024).toFixed(1);
+    const maxKB = 4096;
+    const pct = Math.min(100, (used / 1024 / maxKB) * 100).toFixed(1);
+    document.getElementById('pm-storage-used').textContent = usedKB + ' KB';
+    document.getElementById('pm-storage-bar-fill').style.width = pct + '%';
+    if (parseFloat(pct) > 80) document.getElementById('pm-storage-bar-fill').style.background = 'var(--accent-pink)';
+  } catch(e) {}
+}
+
+// ── New project actions ──
+function createBlankProject() {
+  currentProjectId = null;
+  currentProjectName = 'Untitled';
+  canvas.clear();
+  canvas.setBackgroundColor('#1a1a2e', canvas.renderAll.bind(canvas));
+  layerCounter = 0;
+  addDefaultBackground();
+  renderLayerPanel();
+  updateStatusBar();
+  updateHeaderTitle('Untitled');
+  document.getElementById('pm-save-name').value = '';
+  closeProjectsModal();
+  saveHistory();
+  showToast('New blank canvas ready', 'success');
+}
+
+function createGradientProject() {
+  createBlankProject();
+  setTimeout(() => {
+    addGradientBg();
+    closeProjectsModal();
+  }, 80);
+}
+
+// ── Update header with project name ──
+function updateHeaderTitle(name) {
+  currentProjectName = name || 'Untitled';
+  const el = document.getElementById('project-name-text');
+  if (el) el.textContent = currentProjectName;
+  const inp = document.getElementById('project-name-input');
+  if (inp) inp.value = currentProjectName;
+  // sync save-name input in modal too
+  const saveNameEl = document.getElementById('pm-save-name');
+  if (saveNameEl && saveNameEl.value !== currentProjectName) saveNameEl.value = currentProjectName;
+  markProjectClean();
+}
+
+// ── Unsaved dot ──
+function markProjectDirty() {
+  document.getElementById('project-name-unsaved').classList.add('visible');
+}
+function markProjectClean() {
+  document.getElementById('project-name-unsaved').classList.remove('visible');
+}
+
+// ── Inline project name editing ──
+function startProjectNameEdit() {
+  const display = document.getElementById('project-name-display');
+  const inputWrap = document.getElementById('project-name-input-wrap');
+  const input = document.getElementById('project-name-input');
+  display.style.display = 'none';
+  inputWrap.classList.add('active');
+  input.value = currentProjectName;
+  input.focus();
+  input.select();
+}
+
+function commitProjectName() {
+  const input = document.getElementById('project-name-input');
+  const newName = input.value.trim() || currentProjectName || 'Untitled';
+  const oldName = currentProjectName;
+  updateHeaderTitle(newName);
+  // If project is saved, update its record
+  if (currentProjectId) {
+    const idx = getProjectIndex();
+    const proj = idx.find(p => p.id === currentProjectId);
+    if (proj) {
+      proj.name = newName;
+      saveProjectIndex(idx);
+      try {
+        const raw = localStorage.getItem(PM_KEY_PREFIX + currentProjectId);
+        if (raw) {
+          const data = JSON.parse(raw);
+          data.name = newName;
+          localStorage.setItem(PM_KEY_PREFIX + currentProjectId, JSON.stringify(data));
+        }
+      } catch(e) {}
+    }
+    showToast(`Renamed to "${newName}"`, 'success');
+  } else {
+    if (oldName !== newName) markProjectDirty();
+  }
+  exitProjectNameEdit();
+}
+
+function cancelProjectNameEdit() {
+  exitProjectNameEdit();
+}
+
+function exitProjectNameEdit() {
+  const display = document.getElementById('project-name-display');
+  const inputWrap = document.getElementById('project-name-input-wrap');
+  display.style.display = '';
+  inputWrap.classList.remove('active');
+}
+
+function handleProjectNameKey(e) {
+  e.stopPropagation();
+  if (e.key === 'Enter') { e.preventDefault(); commitProjectName(); }
+  if (e.key === 'Escape') { cancelProjectNameEdit(); }
+}
+
+function onProjectNameInput() {
+  // live-preview the name as user types
+  const val = document.getElementById('project-name-input').value;
+  document.getElementById('project-name-text').textContent = val || 'Untitled';
+}
+
+// ── Mark dirty whenever canvas changes (after initial load) ──
+let _canvasReady = false;
+setTimeout(() => { _canvasReady = true; }, 2000);
+
+// ── Sync modal name field → header ──
+function syncProjectNameFromModal(val) {
+  const name = val.trim();
+  document.getElementById('project-name-text').textContent = name || 'Untitled';
+  currentProjectName = name || 'Untitled';
+  const inp = document.getElementById('project-name-input');
+  if (inp) inp.value = currentProjectName;
+}
+
+
+
+
+// ── Auto-save reminder every 5 min ──
+setInterval(() => {
+  if (currentProjectId) {
+    quickSave();
+    showToast('Auto-saved ✓', 'success');
+  }
+}, 5 * 60 * 1000);
+
+// ── Load last project on startup ──
+function loadLastProjectOnStart() {
+  const idx = getProjectIndex();
+  if (idx.length > 0) {
+    // Offer to resume
+    const last = idx[0];
+    const d = new Date(last.saved);
+    const ago = getTimeAgo(d);
+    showRestorePrompt(last, ago);
+  } else {
+    // Show new project modal on first visit
+    setTimeout(() => openProjectsModal('new'), 1600);
+  }
+  document.getElementById('pm-project-count').textContent = idx.length ? '(' + idx.length + ')' : '';
+  updateStorageInfo();
+}
+
+function getTimeAgo(date) {
+  const diff = Date.now() - date.getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return min + 'm ago';
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return hr + 'h ago';
+  return Math.floor(hr / 24) + 'd ago';
+}
+
+function showRestorePrompt(project, ago) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast success';
+  toast.style.cssText = 'flex-direction:column;align-items:flex-start;gap:8px;max-width:260px;padding:12px 14px;cursor:default';
+  toast.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;width:100%">
+      <div class="toast-dot"></div>
+      <span style="font-weight:600;color:var(--text-primary)">Resume last project?</span>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted)">"${project.name}" — saved ${ago}</div>
+    <div style="display:flex;gap:8px;margin-top:2px">
+      <div onclick="loadProject('${project.id}'); this.closest('.toast').remove();"
+           style="padding:5px 12px;border-radius:5px;background:var(--accent-cyan);color:#000;font-size:11px;font-weight:600;cursor:pointer">Resume</div>
+      <div onclick="this.closest('.toast').remove();"
+           style="padding:5px 12px;border-radius:5px;background:var(--bg-hover);color:var(--text-secondary);font-size:11px;cursor:pointer;border:1px solid var(--border)">Dismiss</div>
+    </div>`;
+  container.appendChild(toast);
+  // Don't auto-dismiss — user should choose
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.4s';
+      setTimeout(() => toast.remove(), 400);
+    }
+  }, 12000);
+}
+
+
+// ──────────────────────────────────────────────
+// CROP MODAL SYSTEM
+// ──────────────────────────────────────────────
+let cropState = {
+  obj: null,
+  imgEl: null,
+  naturalW: 0, naturalH: 0,
+  displayScale: 1,
+  boxX: 0, boxY: 0, boxW: 0, boxH: 0,
+  ratio: 'free',
+  linked: true,
+  dragging: false, resizing: false,
+  dir: null,
+  startMX: 0, startMY: 0,
+  startBox: null,
+};
+
+const CROP_MAX_W = 480;
+const CROP_MAX_H = 500;
+
+function openCropModal() {
+  const obj = canvas.getActiveObject();
+  if (!obj || obj.type !== 'image') {
+    showToast('Select an image layer first', 'error');
+    return;
+  }
+  cropState.obj = obj;
+
+  const imgEl = obj._element;
+  const src = imgEl ? imgEl.src : null;
+  if (!src) { showToast('Could not read image source', 'error'); return; }
+
+  const modal = document.getElementById('crop-modal-overlay');
+  const previewImg = document.getElementById('crop-preview-img');
+
+  const doInit = () => {
+    cropState.naturalW = previewImg.naturalWidth;
+    cropState.naturalH = previewImg.naturalHeight;
+    initCropBox(obj);
+  };
+
+  if (previewImg.src === src && previewImg.complete && previewImg.naturalWidth) {
+    doInit();
+  } else {
+    previewImg.onload = doInit;
+    previewImg.src = src;
+  }
+  cropState.imgEl = previewImg;
+
+  modal.classList.add('open');
+  document.getElementById('crop-orig-size').textContent = '—';
+  document.querySelectorAll('.crop-ratio-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-ratio="free"]').classList.add('active');
+  cropState.ratio = 'free';
+}
+
+function closeCropModal() {
+  document.getElementById('crop-modal-overlay').classList.remove('open');
+  stopCropDrag();
+}
+
+document.getElementById('crop-modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('crop-modal-overlay')) closeCropModal();
+});
+
+function initCropBox(obj) {
+  const nw = cropState.naturalW;
+  const nh = cropState.naturalH;
+  if (!nw || !nh) return;
+
+  const scale = Math.min(CROP_MAX_W / nw, CROP_MAX_H / nh, 1);
+  cropState.displayScale = scale;
+
+  const dw = Math.round(nw * scale);
+  const dh = Math.round(nh * scale);
+  const img = cropState.imgEl;
+  img.style.width  = dw + 'px';
+  img.style.height = dh + 'px';
+
+  document.getElementById('crop-orig-size').textContent = nw + ' × ' + nh;
+
+  // If already has clipPath, restore it
+  let bx = 0, by = 0, bw = dw, bh = dh;
+  if (obj.clipPath && obj.clipPath.type === 'rect') {
+    const cp = obj.clipPath;
+    const imgScaleX = obj.width  / nw;
+    const imgScaleY = obj.height / nh;
+    const cx = (cp.left + obj.width / 2) / imgScaleX;
+    const cy = (cp.top  + obj.height/ 2) / imgScaleY;
+    const cw = cp.width  / imgScaleX;
+    const ch = cp.height / imgScaleY;
+    bx = Math.max(0, Math.round(cx * scale));
+    by = Math.max(0, Math.round(cy * scale));
+    bw = Math.max(10, Math.min(Math.round(cw * scale), dw - bx));
+    bh = Math.max(10, Math.min(Math.round(ch * scale), dh - by));
+  }
+
+  cropState.boxX = bx; cropState.boxY = by;
+  cropState.boxW = bw; cropState.boxH = bh;
+  updateCropBox();
+  bindCropDrag();
+}
+
+function updateCropBox() {
+  const { boxX, boxY, boxW, boxH, displayScale, naturalW, naturalH } = cropState;
+  const box = document.getElementById('crop-box');
+  if (!box) return;
+  box.style.left   = Math.round(boxX) + 'px';
+  box.style.top    = Math.round(boxY) + 'px';
+  box.style.width  = Math.round(boxW) + 'px';
+  box.style.height = Math.round(boxH) + 'px';
+
+  const s = displayScale || 1;
+  const px = Math.round(boxX / s);
+  const py = Math.round(boxY / s);
+  const pw = Math.min(Math.round(boxW / s), naturalW - px);
+  const ph = Math.min(Math.round(boxH / s), naturalH - py);
+
+  document.getElementById('crop-x-input').value = Math.max(0, px);
+  document.getElementById('crop-y-input').value = Math.max(0, py);
+  document.getElementById('crop-w-input').value = Math.max(1, pw);
+  document.getElementById('crop-h-input').value = Math.max(1, ph);
+  document.getElementById('crop-cur-size').textContent = Math.max(1,pw) + ' × ' + Math.max(1,ph);
+}
+
+let _cropDragBound = false;
+function bindCropDrag() {
+  if (_cropDragBound) return;
+  _cropDragBound = true;
+
+  const box  = document.getElementById('crop-box');
+  const wrap = document.getElementById('crop-canvas-wrap');
+
+  box.addEventListener('mousedown', e => {
+    // Only move if clicking directly on the box background (not handles)
+    if (e.target === box) {
+      e.preventDefault(); e.stopPropagation();
+      cropState.dragging = true;
+      cropState.startMX  = e.clientX;
+      cropState.startMY  = e.clientY;
+      cropState.startBox = { x: cropState.boxX, y: cropState.boxY, w: cropState.boxW, h: cropState.boxH };
+      box.style.cursor = 'grabbing';
+    }
+  });
+
+  box.querySelectorAll('.crop-handle, .crop-edge').forEach(h => {
+    h.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      cropState.resizing = true;
+      cropState.dir      = h.dataset.dir;
+      cropState.startMX  = e.clientX;
+      cropState.startMY  = e.clientY;
+      cropState.startBox = { x: cropState.boxX, y: cropState.boxY, w: cropState.boxW, h: cropState.boxH };
+    });
+  });
+
+  // Click outside box on image = start new selection
+  wrap.addEventListener('mousedown', e => {
+    if (e.target === wrap || e.target === document.getElementById('crop-preview-img')) {
+      e.preventDefault();
+      const rect = wrap.getBoundingClientRect();
+      const x = Math.max(0, e.clientX - rect.left);
+      const y = Math.max(0, e.clientY - rect.top);
+      cropState.resizing = true;
+      cropState.dir      = 'se';
+      cropState.boxX     = x;
+      cropState.boxY     = y;
+      cropState.boxW     = 2;
+      cropState.boxH     = 2;
+      cropState.startMX  = e.clientX;
+      cropState.startMY  = e.clientY;
+      cropState.startBox = { x, y, w: 0, h: 0 };
+      updateCropBox();
+    }
+  });
+}
+
+function stopCropDrag() {
+  cropState.dragging = false;
+  cropState.resizing = false;
+  cropState.dir = null;
+  const box = document.getElementById('crop-box');
+  if (box) box.style.cursor = 'move';
+}
+
+document.addEventListener('mousemove', e => {
+  if (!document.getElementById('crop-modal-overlay').classList.contains('open')) return;
+  const imgW = cropState.imgEl ? cropState.imgEl.offsetWidth  : 0;
+  const imgH = cropState.imgEl ? cropState.imgEl.offsetHeight : 0;
+  const dx = e.clientX - cropState.startMX;
+  const dy = e.clientY - cropState.startMY;
+  const sb = cropState.startBox || { x:0, y:0, w:0, h:0 };
+
+  if (cropState.dragging) {
+    cropState.boxX = Math.max(0, Math.min(sb.x + dx, imgW - cropState.boxW));
+    cropState.boxY = Math.max(0, Math.min(sb.y + dy, imgH - cropState.boxH));
+    updateCropBox();
+    return;
+  }
+
+  if (cropState.resizing && cropState.dir) {
+    let nx = sb.x, ny = sb.y, nw = sb.w, nh = sb.h;
+    const dir = cropState.dir;
+    const minSz = 20;
+
+    if (dir.includes('e')) nw = Math.max(minSz, sb.w + dx);
+    if (dir.includes('s')) nh = Math.max(minSz, sb.h + dy);
+    if (dir.includes('w')) { nw = Math.max(minSz, sb.w - dx); nx = sb.x + sb.w - nw; }
+    if (dir.includes('n')) { nh = Math.max(minSz, sb.h - dy); ny = sb.y + sb.h - nh; }
+
+    if (cropState.ratio !== 'free') {
+      const [rw, rh] = cropState.ratio.split(':').map(Number);
+      const aspect = rw / rh;
+      if (dir === 'n' || dir === 's') nw = nh * aspect;
+      else nh = nw / aspect;
+      if (dir === 'n') ny = sb.y + sb.h - nh;
+      if (dir === 'w') nx = sb.x + sb.w - nw;
+    } else if (cropState.linked && dir.length === 2) {
+      const aspect = (sb.w || 1) / (sb.h || 1);
+      if (Math.abs(dx) >= Math.abs(dy)) nh = nw / aspect;
+      else nw = nh * aspect;
+      if (dir === 'nw' || dir === 'ne') ny = sb.y + sb.h - nh;
+      if (dir === 'nw' || dir === 'sw') nx = sb.x + sb.w - nw;
+    }
+
+    nx = Math.max(0, nx); ny = Math.max(0, ny);
+    nw = Math.max(minSz, Math.min(nw, imgW - nx));
+    nh = Math.max(minSz, Math.min(nh, imgH - ny));
+
+    cropState.boxX = nx; cropState.boxY = ny;
+    cropState.boxW = nw; cropState.boxH = nh;
+    updateCropBox();
+  }
+});
+
+document.addEventListener('mouseup', () => stopCropDrag());
+
+function setCropRatio(ratio, btn) {
+  cropState.ratio = ratio;
+  document.querySelectorAll('.crop-ratio-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (ratio === 'free') return;
+
+  const [rw, rh] = ratio.split(':').map(Number);
+  const aspect = rw / rh;
+  const imgW = cropState.imgEl ? cropState.imgEl.offsetWidth  : 400;
+  const imgH = cropState.imgEl ? cropState.imgEl.offsetHeight : 400;
+  let nw = Math.min(cropState.boxW, imgW * 0.9);
+  let nh = nw / aspect;
+  if (nh > imgH * 0.9) { nh = imgH * 0.9; nw = nh * aspect; }
+  cropState.boxW = nw; cropState.boxH = nh;
+  cropState.boxX = Math.max(0, (imgW - nw) / 2);
+  cropState.boxY = Math.max(0, (imgH - nh) / 2);
+  updateCropBox();
+}
+
+function toggleCropLink() {
+  cropState.linked = !cropState.linked;
+  document.getElementById('crop-link-btn').classList.toggle('linked', cropState.linked);
+  document.getElementById('crop-link-icon-linked').style.display = cropState.linked ? '' : 'none';
+  document.getElementById('crop-link-icon-free').style.display   = cropState.linked ? 'none' : '';
+}
+
+function onCropNumInput(field) {
+  const s = cropState.displayScale || 1;
+  const imgW = cropState.imgEl ? cropState.imgEl.offsetWidth  : 0;
+  const imgH = cropState.imgEl ? cropState.imgEl.offsetHeight : 0;
+  const nw = cropState.naturalW, nh = cropState.naturalH;
+
+  let x = parseFloat(document.getElementById('crop-x-input').value) || 0;
+  let y = parseFloat(document.getElementById('crop-y-input').value) || 0;
+  let w = parseFloat(document.getElementById('crop-w-input').value) || 10;
+  let h = parseFloat(document.getElementById('crop-h-input').value) || 10;
+
+  if (cropState.ratio !== 'free') {
+    const [rw, rh] = cropState.ratio.split(':').map(Number);
+    const aspect = rw / rh;
+    if (field === 'w') h = w / aspect;
+    else if (field === 'h') w = h * aspect;
+  } else if (cropState.linked) {
+    const curAspect = (cropState.boxW / s) / ((cropState.boxH / s) || 1);
+    if (field === 'w') h = w / curAspect;
+    else if (field === 'h') w = h * curAspect;
+  }
+
+  x = Math.max(0, Math.min(x, nw - 1));
+  y = Math.max(0, Math.min(y, nh - 1));
+  w = Math.max(1, Math.min(w, nw - x));
+  h = Math.max(1, Math.min(h, nh - y));
+
+  cropState.boxX = x * s;
+  cropState.boxY = y * s;
+  cropState.boxW = w * s;
+  cropState.boxH = h * s;
+  updateCropBox();
+}
+
+function resetCrop() {
+  if (!cropState.imgEl) return;
+  const imgW = cropState.imgEl.offsetWidth;
+  const imgH = cropState.imgEl.offsetHeight;
+  cropState.boxX = 0; cropState.boxY = 0;
+  cropState.boxW = imgW; cropState.boxH = imgH;
+  cropState.ratio = 'free';
+  document.querySelectorAll('.crop-ratio-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-ratio="free"]').classList.add('active');
+  if (cropState.obj) { cropState.obj.clipPath = null; canvas.renderAll(); }
+  document.getElementById('crop-applied-badge').style.display = 'none';
+  updateCropBox();
+  showToast('Crop reset', 'success');
+}
+
+function applyCrop() {
+  const obj = cropState.obj;
+  if (!obj) return;
+
+  const s = cropState.displayScale || 1;
+  const nw = cropState.naturalW;
+  const nh = cropState.naturalH;
+
+  const cropX = Math.max(0, cropState.boxX / s);
+  const cropY = Math.max(0, cropState.boxY / s);
+  const cropW = Math.min(cropState.boxW / s, nw - cropX);
+  const cropH = Math.min(cropState.boxH / s, nh - cropY);
+
+  if (cropW < 2 || cropH < 2) { showToast('Crop area too small', 'error'); return; }
+
+  // Scale from natural → fabric object space
+  const imgScaleX = obj.width  / nw;
+  const imgScaleY = obj.height / nh;
+
+  const clipRect = new fabric.Rect({
+    left:   (cropX * imgScaleX) - obj.width  / 2,
+    top:    (cropY * imgScaleY) - obj.height / 2,
+    width:  cropW * imgScaleX,
+    height: cropH * imgScaleY,
+    absolutePositioned: false,
+  });
+
+  obj.clipPath = clipRect;
+  canvas.renderAll();
+
+  document.getElementById('crop-applied-badge').style.display = '';
+  closeCropModal();
+  saveHistory();
+  markProjectDirty();
+  showToast('Crop applied — ' + Math.round(cropW) + ' × ' + Math.round(cropH) + ' px', 'success');
+}
+
+function updateCropBadge(obj) {
+  const badge = document.getElementById('crop-applied-badge');
+  if (!badge) return;
+  badge.style.display = (obj && obj.type === 'image' && obj.clipPath) ? '' : 'none';
+}
+
+
+const FONT_LIST = [
+  // ─ Devanagari ─
+  { family: 'Noto Sans Devanagari',   preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Noto Serif Devanagari',  preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Mukta',                  preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Hind',                   preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Khand',                  preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Palanquin Dark',         preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Baloo 2',                preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Karma',                  preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Sahitya',                preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Rozha One',              preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Tillana',                preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Yantramanav',            preview: 'नमस्ते',   category: 'Devanagari' },
+  { family: 'Yatra One',              preview: 'नमस्ते',   category: 'Devanagari' },
+  // ─ UI / Display ─
+  { family: 'Inter',                  preview: 'Hello!',    category: 'Sans-Serif' },
+];
+
+let currentFontFamily = 'Noto Sans Devanagari';
+let fontPickerOpen = false;
+let filteredFonts = [...FONT_LIST];
+
+function buildFontPickerList(fonts) {
+  const list = document.getElementById('font-picker-list');
+  list.innerHTML = '';
+  let lastCat = null;
+  fonts.forEach(f => {
+    if (f.category !== lastCat) {
+      lastCat = f.category;
+      const cat = document.createElement('div');
+      cat.className = 'font-picker-category';
+      cat.textContent = f.category;
+      list.appendChild(cat);
+    }
+    const item = document.createElement('div');
+    item.className = 'font-picker-item' + (f.family === currentFontFamily ? ' selected' : '');
+    item.dataset.family = f.family;
+
+    const prev = document.createElement('div');
+    prev.className = 'font-picker-item-preview';
+    prev.style.fontFamily = `'${f.family}', sans-serif`;
+    prev.textContent = f.preview;
+
+    const meta = document.createElement('div');
+    meta.className = 'font-picker-item-meta';
+
+    const name = document.createElement('div');
+    name.className = 'font-picker-item-name';
+    name.textContent = f.family;
+
+    const check = document.createElement('svg');
+    check.className = 'font-picker-checkmark';
+    check.setAttribute('viewBox', '0 0 12 12');
+    check.setAttribute('fill', 'none');
+    check.setAttribute('stroke', 'currentColor');
+    check.setAttribute('stroke-width', '2');
+    check.innerHTML = '<path d="M2 6l3 3 5-5"/>';
+
+    meta.appendChild(name);
+    meta.appendChild(check);
+    item.appendChild(prev);
+    item.appendChild(meta);
+
+    item.addEventListener('mouseenter', () => previewFont(f));
+    item.addEventListener('click', () => selectFont(f.family));
+    list.appendChild(item);
+  });
+}
+
+function previewFont(f) {
+  const pt = document.getElementById('font-preview-text');
+  const pn = document.getElementById('fp-name-label');
+  const pc = document.getElementById('fp-cat-label');
+  pt.style.fontFamily = `'${f.family}', sans-serif`;
+  pn.textContent = f.family;
+  pc.textContent = f.category;
+}
+
+function selectFont(family) {
+  currentFontFamily = family;
+  const btn = document.getElementById('font-picker-btn-label');
+  btn.textContent = family;
+  btn.style.fontFamily = `'${family}', sans-serif`;
+  buildFontPickerList(filteredFonts); // re-render to update checkmark
+  closeFontPicker();
+  applyTextProp();
+}
+
+function setFontPickerValue(family) {
+  currentFontFamily = family;
+  const btn = document.getElementById('font-picker-btn-label');
+  btn.textContent = family;
+  btn.style.fontFamily = `'${family}', sans-serif`;
+  // Update preview bar
+  const f = FONT_LIST.find(x => x.family === family);
+  if (f) previewFont(f);
+  buildFontPickerList(filteredFonts);
+}
+
+function filterFonts(query) {
+  const q = query.toLowerCase().trim();
+  filteredFonts = q ? FONT_LIST.filter(f =>
+    f.family.toLowerCase().includes(q) || f.category.toLowerCase().includes(q)
+  ) : [...FONT_LIST];
+  buildFontPickerList(filteredFonts);
+}
+
+function toggleFontPicker() {
+  fontPickerOpen ? closeFontPicker() : openFontPicker();
+}
+
+function openFontPicker() {
+  fontPickerOpen = true;
+  document.getElementById('font-picker-btn').classList.add('open');
+  document.getElementById('font-picker-dropdown').classList.add('open');
+  filteredFonts = [...FONT_LIST];
+  buildFontPickerList(filteredFonts);
+  // Scroll selected into view
+  setTimeout(() => {
+    const sel = document.querySelector('.font-picker-item.selected');
+    if (sel) sel.scrollIntoView({ block: 'nearest' });
+    document.getElementById('font-picker-search').focus();
+  }, 40);
+  // Set preview to current font
+  const f = FONT_LIST.find(x => x.family === currentFontFamily);
+  if (f) previewFont(f);
+}
+
+function closeFontPicker() {
+  fontPickerOpen = false;
+  document.getElementById('font-picker-btn').classList.remove('open');
+  document.getElementById('font-picker-dropdown').classList.remove('open');
+  document.getElementById('font-picker-search').value = '';
+}
+
+// Close picker when clicking outside
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('font-picker-wrap');
+  if (wrap && !wrap.contains(e.target)) closeFontPicker();
+});
+
+// Keyboard nav in picker
+document.addEventListener('keydown', e => {
+  if (!fontPickerOpen) return;
+  const items = document.querySelectorAll('.font-picker-item');
+  const active = document.querySelector('.font-picker-item.selected');
+  let idx = Array.from(items).indexOf(active);
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    idx = Math.min(idx + 1, items.length - 1);
+    items[idx]?.click();
+    items[idx]?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    idx = Math.max(idx - 1, 0);
+    items[idx]?.click();
+    items[idx]?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Escape') {
+    closeFontPicker();
+  }
+}, true);
+
+// Initialize picker on load
+setTimeout(() => {
+  buildFontPickerList(FONT_LIST);
+}, 200);
+
+// Final init render
+setTimeout(() => {
+  fitCanvasToScreen();
+  renderLayerPanel();
+  updateStatusBar();
+  saveHistory();
+  loadLastProjectOnStart();
+}, 100);
+</script>
+</body>
+</html>
